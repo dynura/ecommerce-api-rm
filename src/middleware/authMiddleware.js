@@ -1,8 +1,11 @@
+const prisma = require('../config/db');
 const { verifyToken } = require('../utils/auth');
+const isApiRequest = require('../utils/isApiRequest');
 
-function authenticate(req, res, next) {
-    // Grab token from cookies/Bearer auth header
-    const token = req.cookies?.token || req.headers.authorization?.split(' ')[1];
+async function authenticate(req, res, next) {
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+    const token = req.cookies?.token || bearerToken;
 
     if (!token) {
         req.user = null;
@@ -12,29 +15,59 @@ function authenticate(req, res, next) {
 
     const decoded = verifyToken(token);
     if (!decoded) {
-        res.clearCookie('token');
+        if (req.cookies?.token) {
+            res.clearCookie('token');
+        }
         req.user = null;
         res.locals.currentUser = null;
         return next();
     }
 
-    req.user = decoded;
-    res.locals.currentUser = decoded; // Makes user data accessible directly in EJS templates
-    next();
+    // --- SECURITY FIX: Fetch current DB user & check tokenVersion ---
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id: decoded.id },
+            select: { id: true, email: true, role: true, name: true, tokenVersion: true }
+        });
+
+        if (!user || (decoded.tokenVersion !== undefined && decoded.tokenVersion !== user.tokenVersion)) {
+            if (req.cookies?.token) {
+                res.clearCookie('token');
+            }
+            req.user = null;
+            res.locals.currentUser = null;
+            return next();
+        }
+
+        req.user = user;
+        res.locals.currentUser = user;
+        next();
+    } catch (err) {
+        req.user = null;
+        res.locals.currentUser = null;
+        next();
+    }
 }
 
-// Higher-order middleware to restrict routes to specific roles (e.g. requireRole('ADMIN'))
 function requireRole(...roles) {
     return (req, res, next) => {
+        const isApi = isApiRequest(req);
+
         if (!req.user) {
-        return res.redirect('/auth/login');
+            if (isApi) {
+                return res.status(401).json({ error: 'Unauthorized - Please log in' });
+            }
+            return res.redirect('/auth/login');
         }
 
         if (!roles.includes(req.user.role)) {
-        return res.status(403).render('pages/error', {
-            message: '403 Forbidden',
-            error: { status: 403, stack: 'You do not have permission to access this resource.' }
-        });
+            if (isApi) {
+                return res.status(403).json({ error: 'Forbidden - Insufficient permissions' });
+            }
+            return res.status(403).render('pages/error', {
+                message: '403 Forbidden',
+                error: { status: 403, stack: 'You do not have permission to access this resource.' }
+            });
         }
 
         next();

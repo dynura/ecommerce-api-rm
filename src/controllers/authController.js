@@ -1,9 +1,7 @@
 const prisma = require('../config/db');
 const { hashPassword, verifyPassword, generateToken, verifyToken } = require('../utils/auth');
-const { sendVerificationEmail } = require('../utils/mailer');
-
-// Helper to check if the request comes from an API client (like Swagger UI or Postman)
-const isApiRequest = (req) => req.xhr || req.headers.accept?.includes('application/json') || req.path.startsWith('/api');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
+const isApiRequest = require('../utils/isApiRequest');
 
 // --- RENDER VIEWS ---
 
@@ -41,22 +39,31 @@ exports.register = async (req, res, next) => {
         }
 
         const hashedPassword = await hashPassword(password);
-        
-        // 1. Generate the verification token
+
+        // At least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character
+        const isStrongPassword = (password) => {
+            const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            return strongPasswordRegex.test(password);
+        };
+
+        if (!isStrongPassword(password)) {
+            return res.status(400).json({
+                error: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).'
+            });
+        }
+
         const verificationToken = generateToken({ action: 'VERIFY_EMAIL' });
 
-        // 2. Create the user storing the verificationToken in DB
-        const newUser = await prisma.user.create({
+        await prisma.user.create({
             data: {
                 name,
                 email,
                 password: hashedPassword,
                 isVerified: false,
-                verificationToken, // Saved to DB
+                verificationToken,
             },
         });
 
-        // Safely attempt email delivery
         try {
             await sendVerificationEmail(email, verificationToken);
         } catch (mailError) {
@@ -80,13 +87,11 @@ exports.verifyEmail = async (req, res, next) => {
             return res.status(400).json({ error: 'Invalid or missing verification token.' });
         }
 
-        // 1. Verify token signature/expiration
         const decoded = verifyToken(token);
         if (!decoded || decoded.action !== 'VERIFY_EMAIL') {
             return res.status(400).json({ error: 'Verification link expired or invalid.' });
         }
 
-        // 2. Check if token exists in DB (ensures single-use)
         const user = await prisma.user.findFirst({
             where: { verificationToken: token },
         });
@@ -95,12 +100,11 @@ exports.verifyEmail = async (req, res, next) => {
             return res.status(400).json({ error: 'Verification link is invalid or has already been used.' });
         }
 
-        // 3. Mark user verified and clear the token from DB
         await prisma.user.update({
             where: { id: user.id },
             data: {
                 isVerified: true,
-                verificationToken: null, // Revoke token after single use
+                verificationToken: null,
             },
         });
 
@@ -147,20 +151,162 @@ exports.login = async (req, res, next) => {
             return res.status(403).render('pages/auth/login', { error: 'Please verify your email address before logging in.' });
         }
 
-        // Generate auth session token
-        const token = generateToken({ id: user.id, email: user.email, role: user.role, name: user.name });
+        // Fresh token issued on every login (loginTime ensures unique signature)
+        const token = generateToken({ 
+            id: user.id, 
+            email: user.email, 
+            role: user.role, 
+            name: user.name,
+            tokenVersion: user.tokenVersion,
+            loginTime: Date.now() 
+        });
 
-        // Save token to HTTP-only cookie
         res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            httpOnly: true, // Prevents client-side JS / XSS access
+            secure: process.env.NODE_ENV === 'production', // HTTPS only in prod
+            sameSite: 'strict', // CSRF protection
             maxAge: 24 * 60 * 60 * 1000, // 1 day
         });
 
         if (isApiRequest(req)) {
-            return res.status(200).json({ message: 'Auth updated successfully' });
+            return res.status(200).json({
+                message: 'Login successful',
+                token: token,
+                user: { id: user.id, email: user.email, role: user.role, name: user.name }
+            });
         }
+
         res.redirect('/');
+    } catch (err) {
+        next(err);
+    }
+};
+
+// --- ADMIN LOGIN ---
+exports.adminLogin = async (req, res, next) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ error: 'Please enter both email and password.' });
+        }
+
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user || user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Access denied: Admin accounts only.' });
+        }
+
+        const isMatch = await verifyPassword(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ error: 'Invalid admin credentials.' });
+        }
+
+        // Fresh token issued on every admin login
+        const token = generateToken({ 
+            id: user.id, 
+            email: user.email, 
+            role: user.role, 
+            name: user.name,
+            tokenVersion: user.tokenVersion,
+            loginTime: Date.now() 
+        });
+
+        return res.status(200).json({
+            message: 'Admin authentication successful',
+            token: token,
+            role: user.role
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+// --- FORGOT PASSWORD ---
+exports.forgotPassword = async (req, res, next) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ error: 'Please provide an email address.' });
+        }
+
+        const user = await prisma.user.findUnique({ where: { email } });
+        
+        // Prevent account enumeration by sending the same success response
+        if (!user) {
+            return res.status(200).json({
+                message: 'If an account exists with that email, a password reset link has been sent to your inbox.',
+            });
+        }
+
+        // Generate signed JWT reset token with action tag
+        const resetToken = generateToken({ id: user.id, action: 'RESET_PASSWORD' });
+
+        try {
+            await sendPasswordResetEmail(user.email, resetToken);
+        } catch (mailError) {
+            console.error('Failed to send reset email:', mailError.message);
+        }
+
+        return res.status(200).json({
+            message: 'If an account exists with that email, a password reset link has been sent to your inbox.',
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+// --- RESET PASSWORD ---
+exports.resetPassword = async (req, res, next) => {
+    try {
+        const { token, newPassword, confirmPassword } = req.body;
+
+        if (!token || !newPassword) {
+            return res.status(400).json({ error: 'Token and new password are required.' });
+        }
+
+        if (confirmPassword && newPassword !== confirmPassword) {
+            return res.status(400).json({ error: 'Passwords do not match.' });
+        }
+
+        // At least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character
+        const isStrongPassword = (password) => {
+            const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            return strongPasswordRegex.test(password);
+        };
+
+        if (!isStrongPassword(password)) {
+            return res.status(400).json({
+                error: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).'
+            });
+        }
+
+        const decoded = verifyToken(token);
+        if (!decoded || decoded.action !== 'RESET_PASSWORD') {
+            return res.status(400).json({ error: 'Invalid or expired password reset link.' });
+        }
+
+        const user = await prisma.user.findUnique({
+            where: { id: decoded.id },
+        });
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found.' });
+        }
+
+        const hashedPassword = await hashPassword(newPassword);
+
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { 
+                password: hashedPassword,
+                tokenVersion: { increment: 1 }
+            },
+        });
+
+        return res.status(200).json({
+            message: 'Password reset successfully! You can now log in with your new password.',
+        });
     } catch (err) {
         next(err);
     }

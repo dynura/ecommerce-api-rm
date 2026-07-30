@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const { authLimiter } = require('../middleware/rateLimiter');
 
 /**
  * @openapi
@@ -40,7 +41,7 @@ router.post('/register', authController.register);
  * @openapi
  * /auth/login:
  *   post:
- *     summary: Log in user
+ *     summary: Log in standard user
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -66,6 +67,34 @@ router.post('/login', authController.login);
 
 /**
  * @openapi
+ * /auth/admin/login:
+ *   post:
+ *     summary: Admin Login (Generates Admin Token)
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: admin@example.com
+ *               password:
+ *                 type: string
+ *                 example: AdminPassword123!
+ *     responses:
+ *       200:
+ *         description: Admin authentication successful
+ *       403:
+ *         description: Access denied - Admin accounts only
+ */
+router.post('/admin/login', authController.adminLogin);
+
+/**
+ * @openapi
  * /auth/verify-email:
  *   get:
  *     summary: Verify email via token
@@ -86,6 +115,59 @@ router.get('/verify-email', authController.verifyEmail);
 
 /**
  * @openapi
+ * /auth/forgot-password:
+ *   post:
+ *     summary: Send password reset email
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: john@example.com
+ *     responses:
+ *       200:
+ *         description: Reset email dispatched
+ */
+router.post('/forgot-password', authController.forgotPassword);
+
+/**
+ * @openapi
+ * /auth/reset-password:
+ *   post:
+ *     summary: Reset password using token from email link
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token, newPassword]
+ *             properties:
+ *               token:
+ *                 type: string
+ *               newPassword:
+ *                 type: string
+ *                 example: NewPassword123!
+ *               confirmPassword:
+ *                 type: string
+ *                 example: NewPassword123!
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ *       400:
+ *         description: Invalid token or password mismatch
+ */
+router.post('/reset-password', authController.resetPassword);
+
+/**
+ * @openapi
  * /auth/logout:
  *   post:
  *     summary: Log out user
@@ -96,7 +178,7 @@ router.get('/verify-email', authController.verifyEmail);
  */
 router.post('/logout', authController.logout);
 
-// GET routes (Page renders)
+// Page view renders
 router.get('/register', authController.renderRegister);
 router.get('/login', authController.renderLogin);
 

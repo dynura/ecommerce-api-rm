@@ -1,4 +1,3 @@
-// src/config/db.js
 const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
 

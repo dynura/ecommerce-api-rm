@@ -1,4 +1,3 @@
-// src/config/swagger.js
 const swaggerJSDoc = require('swagger-jsdoc');
 const path = require('path');
 

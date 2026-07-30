@@ -9,7 +9,7 @@ const transporter = nodemailer.createTransport({
         pass: process.env.SMTP_PASSWORD,
     },
     tls: {
-        rejectUnauthorized: false, // Bypasses self-signed certificate errors locally
+        rejectUnauthorized: false,
     },
 });
 
@@ -30,4 +30,26 @@ async function sendVerificationEmail(toEmail, token) {
     return transporter.sendMail(mailOptions);
 }
 
-module.exports = { sendVerificationEmail };
+// --- NEW FUNCTION: Send Password Reset Email ---
+async function sendPasswordResetEmail(toEmail, token) {
+    const resetUrl = `${process.env.APP_URL || 'http://localhost:3000'}/auth/reset-password?token=${token}`;
+
+    const mailOptions = {
+        from: `"E-Commerce Store" <${process.env.SMTP_FROM_EMAIL}>`,
+        to: toEmail,
+        subject: 'Reset Your Password',
+        html: `
+        <h2>Password Reset Request</h2>
+        <p>You requested to reset your password. Click the link below to create a new password:</p>
+        <a href="${resetUrl}" style="background-color: #373737; color: white; padding: 10px 20px; text-decoration: none; display: inline-block; border-radius: 5px;">Reset Password</a>
+        <p><em>This link is valid for 1 hour. If you did not request this, please ignore this email.</em></p>
+        `,
+    };
+
+    return transporter.sendMail(mailOptions);
+}
+
+module.exports = { 
+    sendVerificationEmail,
+    sendPasswordResetEmail,
+};

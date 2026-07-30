@@ -19,6 +19,7 @@ async function verifyPassword(plainPassword, hashedPassword) {
 }
 
 function generateToken(payload) {
+    // If payload contains user details, ensure tokenVersion is included
     return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
