@@ -1,0 +1,139 @@
+<!-- views/modals/orders.ejs -->
+<div id="orders-modal" class="modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="modal-content modal-canvas-wrapper slide-up relative w-[1044px] h-[1320px] scale-[0.50] sm:scale-[0.60] md:scale-[0.70] origin-center -my-32 -mx-24 sm:-my-20">
+        
+        <!-- Modal Card Container -->
+        <div class="modal-card absolute top-0 left-0 w-[1044px] h-[1320px] overflow-hidden"></div>
+        
+        <!-- Close Button -->
+        <button 
+            type="button" 
+            onclick="closeModal('orders-modal', true)" 
+            class="all-unset btn-close-circle absolute top-10 left-[940px] w-[60px] h-[60px] cursor-pointer flex items-center justify-center z-10" 
+            title="Close"
+        >
+            <i data-feather="x" class="w-8 h-8 stroke-[2.5]"></i>
+        </button>
+
+        <!-- Title -->
+        <div class="modal-title absolute top-[120px] left-[86px] w-[460px] h-[47px] flex items-center font-bold text-[40px] tracking-wide-2xl leading-[normal] whitespace-nowrap">
+            My Orders
+        </div>
+
+        <!-- Filter Navbar Tabs -->
+        <div id="order-tabs" class="modal-title absolute top-[195px] left-20 w-[882px] flex items-center justify-between border-b border-(--border-opacity) pb-3 font-medium text-xl tracking-tight-md">
+            <button type="button" onclick="switchOrderTab(this, 'ALL')" class="order-tab-btn all-unset cursor-pointer pb-2 text-(--text-main) font-bold border-b-2 border-(--text-main)">All</button>
+            <button type="button" onclick="switchOrderTab(this, 'PENDING')" class="order-tab-btn all-unset cursor-pointer pb-2 modal-text-muted hover:text-(--text-main) transition-colors">To Pay</button>
+            <button type="button" onclick="switchOrderTab(this, 'PAID')" class="order-tab-btn all-unset cursor-pointer pb-2 modal-text-muted hover:text-(--text-main) transition-colors">To Ship</button>
+            <button type="button" onclick="switchOrderTab(this, 'SHIPPED')" class="order-tab-btn all-unset cursor-pointer pb-2 modal-text-muted hover:text-(--text-main) transition-colors">To Receive</button>
+            <button type="button" onclick="switchOrderTab(this, 'DELIVERED')" class="order-tab-btn all-unset cursor-pointer pb-2 modal-text-muted hover:text-(--text-main) transition-colors">Completed</button>
+            <button type="button" onclick="switchOrderTab(this, 'CANCELLED')" class="order-tab-btn all-unset cursor-pointer pb-2 modal-text-muted hover:text-(--text-main) transition-colors">Cancelled</button>
+        </div>
+
+        <!-- Order Search Bar -->
+        <div class="absolute top-[270px] left-20 w-[882px] h-[60px]">
+            <input 
+                type="text" 
+                id="order-search-input"
+                onkeyup="filterOrders()"
+                placeholder="Search orders by Order ID or Product Name..." 
+                class="w-full h-full pl-14 pr-6 text-xl rounded-xl border border-(--border-color) bg-(--bg-main) text-(--text-main) focus:outline-none font-regular"
+            />
+            <i data-feather="search" class="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 modal-text-muted"></i>
+        </div>
+
+        <!-- Order Cards Scrollable Section -->
+        <div class="absolute top-[360px] left-20 w-[882px] h-[750px] overflow-y-auto scrollbar-none space-y-6 pr-2">
+            <% if (orders && orders.length > 0) { %>
+                <% orders.forEach((order) => { 
+                    const itemCount = order.items ? order.items.reduce((acc, i) => acc + i.quantity, 0) : 0;
+                %>
+                    <div class="order-card p-6 rounded-2xl bg-(--bg-main) border border-(--border-opacity) space-y-4" data-status="<%= order.status %>" data-order-id="<%= order.id %>">
+                        <div class="flex items-center justify-between border-b border-(--border-opacity) pb-3">
+                            <span class="font-bold text-xl tracking-tight-md">Order ID: <%= order.id %></span>
+                            <span class="px-3 py-1 rounded-md bg-(--bg-surface) font-bold text-sm tracking-wide-sm uppercase border border-(--border-opacity)">
+                                <%= order.status.replace('_', ' ') %>
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-6 py-2">
+                            <div class="w-24 h-24 rounded-xl border border-(--border-opacity) bg-(--bg-surface) flex items-center justify-center flex-none overflow-hidden">
+                                <% if (order.items && order.items[0] && order.items[0].product && order.items[0].product.imageUrl) { %>
+                                    <img src="<%= order.items[0].product.imageUrl %>" alt="Product" class="w-full h-full object-cover" />
+                                <% } else { %>
+                                    <i data-feather="package" class="w-10 h-10 modal-text-muted opacity-40"></i>
+                                <% } %>
+                            </div>
+                            <div class="flex-1 space-y-1">
+                                <p class="font-medium text-xl tracking-tight-md"><%= itemCount %> Item(s) Purchased</p>
+                                <p class="modal-text-muted text-base tracking-tight-sm"><%= order.shippingAddress ? order.shippingAddress : 'Standard Delivery' %></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm modal-text-muted uppercase tracking-tight-sm">Subtotal</p>
+                                <p class="text-3xl font-bold tracking-wide-md">RM<%= Number(order.totalAmount).toFixed(2) %></p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-4 pt-2">
+                            <a href="/orders/<%= order.id %>" class="all-unset btn-outline-action px-6 py-3 font-bold text-lg tracking-tight-md cursor-pointer">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } %>
+
+            <div id="no-orders-msg" class="flex flex-col items-center justify-center h-64 modal-text-muted <%= (orders && orders.length > 0) ? 'hidden' : '' %>">
+                <p class="text-2xl font-regular">No orders found.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+let activeTabStatus = 'ALL';
+
+function switchOrderTab(selectedBtn, status) {
+    activeTabStatus = status;
+
+    const buttons = document.querySelectorAll('.order-tab-btn');
+    buttons.forEach(btn => {
+        btn.classList.remove('text-(--text-main)', 'font-bold', 'border-b-2', 'border-(--text-main)');
+        btn.classList.add('modal-text-muted');
+    });
+
+    selectedBtn.classList.remove('modal-text-muted');
+    selectedBtn.classList.add('text-(--text-main)', 'font-bold', 'border-b-2', 'border-(--text-main)');
+
+    filterOrders();
+}
+
+function filterOrders() {
+    const searchInput = document.getElementById('order-search-input');
+    const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const orderCards = document.querySelectorAll('.order-card');
+    let visibleCount = 0;
+
+    orderCards.forEach(card => {
+        const statusMatch = activeTabStatus === 'ALL' || card.dataset.status === activeTabStatus;
+        const textMatch = card.innerText.toLowerCase().includes(searchQuery);
+
+        if (statusMatch && textMatch) {
+            card.classList.remove('hidden');
+            visibleCount++;
+        } else {
+            card.classList.add('hidden');
+        }
+    });
+
+    const emptyMsg = document.getElementById('no-orders-msg');
+    if (emptyMsg) {
+        if (visibleCount === 0) {
+            emptyMsg.classList.remove('hidden');
+        } else {
+            emptyMsg.classList.add('hidden');
+        }
+    }
+}
+</script>

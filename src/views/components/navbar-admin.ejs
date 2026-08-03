@@ -1,0 +1,28 @@
+<!-- views/components/navbar-admin.ejs -->
+<nav class="card rounded-none border-t-0 border-x-0 sticky top-0 z-40 px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+    <!-- Logo / Store Name -->
+    <a href="../admin/dashboard" class="text-xl font-bold tracking-tight text-(--text-main) whitespace-nowrap">E-COMMERCE STORE</a>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 sm:gap-4">
+        <!-- Profile Icon & Hover Dropdown -->
+        <div class="relative group py-1">
+            <button type="button" class="p-2 text-(--text-muted) hover:text-(--text-main) flex items-center gap-1 focus:outline-none" title="Admin Profile">
+                <i data-feather="user" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div class="absolute right-0 top-full w-40 card opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto py-2 z-50 shadow-lg">
+                <a href="../admin/login" class="block px-4 py-2 text-sm text-red-500 hover:bg-(--bg-main) transition-colors">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-md border border-(--border-opacity) text-(--text-muted) hover:text-(--text-main) transition-colors" title="Toggle Theme">
+            <span class="hidden dark:inline"><i data-feather="sun" class="w-5 h-5"></i></span>
+            <span class="inline dark:hidden"><i data-feather="moon" class="w-5 h-5"></i></span>
+        </button>
+    </div>
+</nav>

@@ -1,0 +1,110 @@
+<!-- views/modals/cart.ejs -->
+<div id="cart-modal" class="modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="modal-content modal-canvas-wrapper slide-up relative w-[1044px] h-[1320px] scale-[0.50] sm:scale-[0.60] md:scale-[0.70] origin-center -my-32 -mx-24 sm:-my-20">
+        
+        <!-- Modal Card Container -->
+        <div class="modal-card absolute top-0 left-0 w-[1044px] h-[1320px] overflow-hidden"></div>
+        
+        <!-- Close Button -->
+        <button 
+            type="button" 
+            onclick="closeModal('cart-modal', true)" 
+            class="all-unset btn-close-circle absolute top-10 left-[940px] w-[60px] h-[60px] cursor-pointer flex items-center justify-center z-10" 
+            title="Close"
+        >
+            <i data-feather="x" class="w-8 h-8 stroke-[2.5]"></i>
+        </button>
+
+        <!-- Title -->
+        <div class="modal-title absolute top-[120px] left-[86px] w-[460px] h-[47px] flex items-center font-bold text-[40px] tracking-wide-2xl leading-[normal] whitespace-nowrap">
+            Shopping Cart
+        </div>
+
+        <!-- Table Header -->
+        <div class="modal-title absolute top-[200px] left-20 w-[892px] h-10 flex items-center">
+            <input type="checkbox" id="select-all-cart" class="w-10 h-10 accent-neutral-800 border-2 border-solid rounded cursor-pointer" />
+            <div class="w-40 ml-10 flex items-center h-10 font-regular text-xl tracking-wide-lg leading-[normal]">Product</div>
+            <div class="flex items-center w-[113px] h-10 ml-[87px] font-regular text-xl tracking-wide-lg leading-[normal]">Unit Price</div>
+            <div class="w-[104px] ml-[46px] flex items-center h-10 font-regular text-xl tracking-wide-lg leading-[normal]">Quantity</div>
+            <div class="flex items-center w-32 h-10 ml-[50px] font-regular text-xl tracking-wide-lg leading-[normal]">Total Price</div>
+            <div class="w-[78px] ml-9 flex items-center h-10 font-regular text-xl tracking-wide-lg leading-[normal]">Action</div>
+        </div>
+
+        <img class="absolute top-[279px] left-20 w-[882px] h-px object-cover opacity-30" src="img/line-9.svg" alt="Divider" />
+
+        <!-- Cart Items List Container -->
+        <div class="absolute top-[300px] left-20 w-[882px] h-[830px] overflow-y-auto scrollbar-none space-y-4 pr-2">
+            <% if (cart && cart.items && cart.items.length > 0) { %>
+                <% cart.items.forEach((item) => { %>
+                    <div class="modal-title w-[866px] h-[43px] flex items-center" data-cart-item-id="<%= item.id %>">
+                        <input type="checkbox" name="selectedItems" value="<%= item.id %>" class="cart-item-checkbox w-10 h-10 accent-neutral-800 border-2 border-solid rounded cursor-pointer" />
+                        
+                        <div class="flex items-center w-40 h-10 ml-10 font-regular text-xl tracking-wide-lg leading-[normal] truncate" title="<%= item.product.name %>">
+                            <%= item.product.name %>
+                        </div>
+                        
+                        <div class="justify-center w-[113px] h-10 ml-[87px] font-regular text-xl text-center tracking-wide-lg flex items-center leading-[normal]">
+                            RM<%= Number(item.product.price).toFixed(2) %>
+                        </div>
+                        
+                        <!-- Quantity Controls -->
+                        <div class="relative ml-10 w-[126px] h-[43px]">
+                            <form action="/cart/update/<%= item.id %>" method="POST" class="inline">
+                                <input type="hidden" name="quantity" value="<%= item.quantity - 1 %>" />
+                                <button type="submit" class="all-unset left-[7px] text-[32px] tracking-wide-sm absolute top-px w-4 h-[43px] flex items-center justify-center font-light text-center leading-[normal] cursor-pointer" <%= item.quantity <= 1 ? 'disabled' : '' %>>-</button>
+                            </form>
+                            
+                            <div class="absolute top-px left-[52px] w-4 h-[43px] flex items-center justify-center font-light text-xl text-center tracking-tight-sm leading-[normal]">
+                                <%= item.quantity %>
+                            </div>
+
+                            <form action="/cart/update/<%= item.id %>" method="POST" class="inline">
+                                <input type="hidden" name="quantity" value="<%= item.quantity + 1 %>" />
+                                <button type="submit" class="all-unset left-[98px] text-xl tracking-tight-sm absolute top-px w-4 h-[43px] flex items-center justify-center font-light text-center leading-[normal] cursor-pointer" <%= item.quantity >= item.product.stock ? 'disabled' : '' %>>+</button>
+                            </form>
+                        </div>
+
+                        <div class="justify-center w-32 h-10 ml-[34px] font-regular text-xl text-center tracking-wide-lg flex items-center leading-[normal]">
+                            RM<%= (Number(item.product.price) * item.quantity).toFixed(2) %>
+                        </div>
+                        
+                        <!-- Delete Action -->
+                        <form action="/cart/delete/<%= item.id %>" method="POST" class="inline ml-[52px]">
+                            <button type="submit" class="all-unset w-10 h-10 flex items-center justify-center cursor-pointer hover:opacity-70 transition-opacity" title="Remove item">
+                                <i data-feather="trash-2" class="w-8 h-8"></i>
+                            </button>
+                        </form>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="flex flex-col items-center justify-center h-64 modal-text-muted">
+                    <p class="text-2xl font-regular">Your shopping cart is empty.</p>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Bottom Checkout Bar -->
+        <% 
+            const cartTotalCount = cart && cart.items ? cart.items.reduce((acc, item) => acc + item.quantity, 0) : 0;
+            const cartTotalPrice = cart && cart.items ? cart.items.reduce((acc, item) => acc + (Number(item.product.price) * item.quantity), 0) : 0;
+        %>
+        <div class="absolute top-[1160px] left-[276px] w-[690px] h-20">
+            <div class="modal-title absolute top-[26px] left-0 w-[238px] h-7 flex items-center justify-center font-regular text-2xl text-center tracking-tight-md leading-[normal] whitespace-nowrap">
+                Total (<%= cartTotalCount %> <%= cartTotalCount === 1 ? 'item' : 'items' %>):
+            </div>
+            <div class="modal-title absolute top-[27px] left-[220px] w-[172px] h-7 font-medium text-4xl tracking-wide-md whitespace-nowrap flex items-center leading-[normal]">
+                RM<%= cartTotalPrice.toFixed(2) %>
+            </div>
+            
+            <a 
+                href="/shop/checkout"
+                class="all-unset btn-primary-action absolute top-0 left-[404px] w-[280px] h-20 cursor-pointer flex items-center justify-center <%= cartTotalCount === 0 ? 'pointer-events-none opacity-50' : '' %>"
+            >
+                <span class="font-bold text-2xl tracking-tight-md">
+                    Check Out
+                </span>
+            </a>
+        </div>
+
+    </div>
+</div>

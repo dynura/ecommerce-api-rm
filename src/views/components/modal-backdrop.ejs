@@ -1,0 +1,29 @@
+<!-- views/components/modal-backdrop.ejs -->
+<div id="<%= modalId %>" class="modal-backdrop hidden">
+    <div class="card w-full max-w-lg p-6 sm:p-8 slide-up relative">
+        <button 
+            type="button" 
+            onclick="closeModal('<%= modalId %>')" 
+            class="absolute top-4 right-4 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus:outline-none" 
+            title="Close"
+        >
+            <i data-feather="x" class="w-5 h-5"></i>
+        </button>
+        <%- modalContent %>
+    </div>
+</div>
+
+<script>
+    if (typeof closeModal !== 'function') {
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+    }
+    if (typeof openModal !== 'function') {
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('hidden');
+        }
+    }
+</script>

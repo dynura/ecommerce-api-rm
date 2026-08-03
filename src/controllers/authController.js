@@ -3,55 +3,129 @@ const { hashPassword, verifyPassword, generateToken, verifyToken } = require('..
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/mailer');
 const isApiRequest = require('../utils/isApiRequest');
 
-// --- RENDER VIEWS ---
-
-exports.renderRegister = (req, res) => {
-    if (isApiRequest(req)) {
-        return res.status(200).json({ error: null });
-    }
-    res.render('pages/auth/register', { error: null });
+// Helper for password strength validation
+const isStrongPassword = (password) => {
+    const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    return strongPasswordRegex.test(password);
 };
+
+// ==========================================
+// 1. RENDER VIEWS (GET Controllers)
+// ==========================================
 
 exports.renderLogin = (req, res) => {
     if (isApiRequest(req)) {
-        return res.status(200).json({ error: null });
+        return res.status(200).json({ message: 'Login page endpoint active' });
     }
-    res.render('pages/auth/login', { error: null });
+    res.render('pages/auth/login', { 
+        title: 'Login', 
+        layout: 'layouts/auth', 
+        error: null 
+    });
 };
 
-// --- ACTION HANDLERS ---
+exports.renderRegister = (req, res) => {
+    if (isApiRequest(req)) {
+        return res.status(200).json({ message: 'Register page endpoint active' });
+    }
+    res.render('pages/auth/register', { 
+        title: 'Register', 
+        layout: 'layouts/auth', 
+        error: null 
+    });
+};
+
+exports.renderForgotPassword = (req, res) => {
+    if (isApiRequest(req)) {
+        return res.status(200).json({ message: 'Forgot password page endpoint active' });
+    }
+    res.render('pages/auth/forgot-password', { 
+        title: 'Forgot Password', 
+        layout: 'layouts/auth', 
+        error: null,
+        message: null
+    });
+};
+
+exports.renderResetPassword = (req, res) => {
+    if (isApiRequest(req)) {
+        return res.status(200).json({ message: 'Reset password page endpoint active' });
+    }
+    res.render('pages/auth/reset-password', { 
+        title: 'Reset Password', 
+        layout: 'layouts/auth', 
+        token: req.query.token || '',
+        error: null 
+    });
+};
+
+exports.renderVerifyEmail = (req, res) => {
+    if (isApiRequest(req)) {
+        return res.status(200).json({ message: 'Verify email page endpoint active' });
+    }
+    res.render('pages/auth/verify-email', { 
+        title: 'Verify Email', 
+        layout: 'layouts/auth', 
+        error: null 
+    });
+};
+
+exports.renderConfirmVerifyEmail = (req, res) => {
+    if (isApiRequest(req)) {
+        return res.status(200).json({ message: 'Confirm verify email page endpoint active' });
+    }
+    res.render('pages/auth/confirm-verify-email', { 
+        title: 'Confirm Email Verification', 
+        layout: 'layouts/auth', 
+        error: null 
+    });
+};
+
+exports.renderAdminLogin = (req, res) => {
+    if (isApiRequest(req)) {
+        return res.status(200).json({ message: 'Admin login page endpoint active' });
+    }
+    res.render('pages/admin/login', { 
+        title: 'Admin Login', 
+        layout: 'layouts/auth', 
+        error: null 
+    });
+};
+
+// ==========================================
+// 2. ACTION HANDLERS (POST / PUT / GET Actions)
+// ==========================================
 
 exports.register = async (req, res, next) => {
     try {
         const { name, email, password, confirmPassword } = req.body;
 
         if (!name || !email || !password) {
-            return res.status(400).json({ error: 'All fields are required.' });
+            const error = 'All fields are required.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/register', { title: 'Register', layout: 'layouts/auth', error });
         }
 
         if (confirmPassword && password !== confirmPassword) {
-            return res.status(400).json({ error: 'Passwords do not match.' });
+            const error = 'Passwords do not match.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/register', { title: 'Register', layout: 'layouts/auth', error });
+        }
+
+        if (!isStrongPassword(password)) {
+            const error = 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/register', { title: 'Register', layout: 'layouts/auth', error });
         }
 
         const existingUser = await prisma.user.findUnique({ where: { email } });
         if (existingUser) {
-            return res.status(400).json({ error: 'Email is already registered.' });
+            const error = 'Email is already registered.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/register', { title: 'Register', layout: 'layouts/auth', error });
         }
 
         const hashedPassword = await hashPassword(password);
-
-        // At least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character
-        const isStrongPassword = (password) => {
-            const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-            return strongPasswordRegex.test(password);
-        };
-
-        if (!isStrongPassword(password)) {
-            return res.status(400).json({
-                error: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).'
-            });
-        }
-
         const verificationToken = generateToken({ action: 'VERIFY_EMAIL' });
 
         await prisma.user.create({
@@ -70,10 +144,14 @@ exports.register = async (req, res, next) => {
             console.error('Brevo SMTP failed to send email:', mailError.message);
         }
 
-        return res.status(200).json({
-            error: null,
-            message: 'Registration successful! Please check your email to verify your account.',
-        });
+        if (isApiRequest(req)) {
+            return res.status(200).json({
+                error: null,
+                message: 'Registration successful! Please check your email to verify your account.',
+            });
+        }
+
+        res.redirect('/auth/verify-email');
     } catch (err) {
         next(err);
     }
@@ -84,12 +162,16 @@ exports.verifyEmail = async (req, res, next) => {
         const { token } = req.query;
 
         if (!token) {
-            return res.status(400).json({ error: 'Invalid or missing verification token.' });
+            const error = 'Invalid or missing verification token.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/verify-email', { title: 'Verify Email', layout: 'layouts/auth', error });
         }
 
         const decoded = verifyToken(token);
         if (!decoded || decoded.action !== 'VERIFY_EMAIL') {
-            return res.status(400).json({ error: 'Verification link expired or invalid.' });
+            const error = 'Verification link expired or invalid.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/verify-email', { title: 'Verify Email', layout: 'layouts/auth', error });
         }
 
         const user = await prisma.user.findFirst({
@@ -97,7 +179,9 @@ exports.verifyEmail = async (req, res, next) => {
         });
 
         if (!user) {
-            return res.status(400).json({ error: 'Verification link is invalid or has already been used.' });
+            const error = 'Verification link is invalid or has already been used.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/verify-email', { title: 'Verify Email', layout: 'layouts/auth', error });
         }
 
         await prisma.user.update({
@@ -108,10 +192,14 @@ exports.verifyEmail = async (req, res, next) => {
             },
         });
 
-        return res.status(200).json({
-            error: null,
-            message: 'Email verified successfully! You can now log in.',
-        });
+        if (isApiRequest(req)) {
+            return res.status(200).json({
+                error: null,
+                message: 'Email verified successfully! You can now log in.',
+            });
+        }
+
+        res.redirect('/auth/confirm-verify-email');
     } catch (err) {
         next(err);
     }
@@ -122,36 +210,31 @@ exports.login = async (req, res, next) => {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            if (isApiRequest(req)) {
-                return res.status(400).json({ error: 'Please enter both email and password.' });
-            }
-            return res.status(400).render('pages/auth/login', { error: 'Please enter both email and password.' });
+            const error = 'Please enter both email and password.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/login', { title: 'Login', layout: 'layouts/auth', error });
         }
 
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user) {
-            if (isApiRequest(req)) {
-                return res.status(401).json({ error: 'Invalid email or password.' });
-            }
-            return res.status(401).render('pages/auth/login', { error: 'Invalid email or password.' });
+            const error = 'Invalid email or password.';
+            if (isApiRequest(req)) return res.status(401).json({ error });
+            return res.status(401).render('pages/auth/login', { title: 'Login', layout: 'layouts/auth', error });
         }
 
         const isMatch = await verifyPassword(password, user.password);
         if (!isMatch) {
-            if (isApiRequest(req)) {
-                return res.status(401).json({ error: 'Invalid email or password.' });
-            }
-            return res.status(401).render('pages/auth/login', { error: 'Invalid email or password.' });
+            const error = 'Invalid email or password.';
+            if (isApiRequest(req)) return res.status(401).json({ error });
+            return res.status(401).render('pages/auth/login', { title: 'Login', layout: 'layouts/auth', error });
         }
 
         if (!user.isVerified) {
-            if (isApiRequest(req)) {
-                return res.status(403).json({ error: 'Please verify your email address before logging in.' });
-            }
-            return res.status(403).render('pages/auth/login', { error: 'Please verify your email address before logging in.' });
+            const error = 'Please verify your email address before logging in.';
+            if (isApiRequest(req)) return res.status(403).json({ error });
+            return res.status(403).render('pages/auth/login', { title: 'Login', layout: 'layouts/auth', error });
         }
 
-        // Fresh token issued on every login (loginTime ensures unique signature)
         const token = generateToken({ 
             id: user.id, 
             email: user.email, 
@@ -162,10 +245,10 @@ exports.login = async (req, res, next) => {
         });
 
         res.cookie('token', token, {
-            httpOnly: true, // Prevents client-side JS / XSS access
-            secure: process.env.NODE_ENV === 'production', // HTTPS only in prod
-            sameSite: 'strict', // CSRF protection
-            maxAge: 24 * 60 * 60 * 1000, // 1 day
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000,
         });
 
         if (isApiRequest(req)) {
@@ -182,26 +265,30 @@ exports.login = async (req, res, next) => {
     }
 };
 
-// --- ADMIN LOGIN ---
 exports.adminLogin = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(400).json({ error: 'Please enter both email and password.' });
+            const error = 'Please enter both email and password.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/admin/login', { title: 'Admin Login', layout: 'layouts/auth', error });
         }
 
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user || user.role !== 'ADMIN') {
-            return res.status(403).json({ error: 'Access denied: Admin accounts only.' });
+            const error = 'Access denied: Admin accounts only.';
+            if (isApiRequest(req)) return res.status(403).json({ error });
+            return res.status(403).render('pages/admin/login', { title: 'Admin Login', layout: 'layouts/auth', error });
         }
 
         const isMatch = await verifyPassword(password, user.password);
         if (!isMatch) {
-            return res.status(401).json({ error: 'Invalid admin credentials.' });
+            const error = 'Invalid admin credentials.';
+            if (isApiRequest(req)) return res.status(401).json({ error });
+            return res.status(401).render('pages/admin/login', { title: 'Admin Login', layout: 'layouts/auth', error });
         }
 
-        // Fresh token issued on every admin login
         const token = generateToken({ 
             id: user.id, 
             email: user.email, 
@@ -211,87 +298,98 @@ exports.adminLogin = async (req, res, next) => {
             loginTime: Date.now() 
         });
 
-        return res.status(200).json({
-            message: 'Admin authentication successful',
-            token: token,
-            role: user.role
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000,
         });
+
+        if (isApiRequest(req)) {
+            return res.status(200).json({
+                message: 'Admin authentication successful',
+                token: token,
+                role: user.role
+            });
+        }
+
+        res.redirect('/admin/dashboard');
     } catch (err) {
         next(err);
     }
 };
 
-// --- FORGOT PASSWORD ---
 exports.forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
 
         if (!email) {
-            return res.status(400).json({ error: 'Please provide an email address.' });
+            const error = 'Please provide an email address.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/forgot-password', { title: 'Forgot Password', layout: 'layouts/auth', error, message: null });
         }
 
         const user = await prisma.user.findUnique({ where: { email } });
-        
-        // Prevent account enumeration by sending the same success response
-        if (!user) {
-            return res.status(200).json({
-                message: 'If an account exists with that email, a password reset link has been sent to your inbox.',
-            });
+        const successMessage = 'If an account exists with that email, a password reset link has been sent to your inbox.';
+
+        if (user) {
+            const resetToken = generateToken({ id: user.id, action: 'RESET_PASSWORD' });
+            try {
+                await sendPasswordResetEmail(user.email, resetToken);
+            } catch (mailError) {
+                console.error('Failed to send reset email:', mailError.message);
+            }
         }
 
-        // Generate signed JWT reset token with action tag
-        const resetToken = generateToken({ id: user.id, action: 'RESET_PASSWORD' });
-
-        try {
-            await sendPasswordResetEmail(user.email, resetToken);
-        } catch (mailError) {
-            console.error('Failed to send reset email:', mailError.message);
+        if (isApiRequest(req)) {
+            return res.status(200).json({ message: successMessage });
         }
 
-        return res.status(200).json({
-            message: 'If an account exists with that email, a password reset link has been sent to your inbox.',
+        res.render('pages/auth/forgot-password', { 
+            title: 'Forgot Password', 
+            layout: 'layouts/auth', 
+            error: null, 
+            message: successMessage 
         });
     } catch (err) {
         next(err);
     }
 };
 
-// --- RESET PASSWORD ---
 exports.resetPassword = async (req, res, next) => {
     try {
         const { token, newPassword, confirmPassword } = req.body;
 
         if (!token || !newPassword) {
-            return res.status(400).json({ error: 'Token and new password are required.' });
+            const error = 'Token and new password are required.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/reset-password', { title: 'Reset Password', layout: 'layouts/auth', token: token || '', error });
         }
 
         if (confirmPassword && newPassword !== confirmPassword) {
-            return res.status(400).json({ error: 'Passwords do not match.' });
+            const error = 'Passwords do not match.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/reset-password', { title: 'Reset Password', layout: 'layouts/auth', token, error });
         }
 
-        // At least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character
-        const isStrongPassword = (password) => {
-            const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-            return strongPasswordRegex.test(password);
-        };
-
-        if (!isStrongPassword(password)) {
-            return res.status(400).json({
-                error: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).'
-            });
+        if (!isStrongPassword(newPassword)) {
+            const error = 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/reset-password', { title: 'Reset Password', layout: 'layouts/auth', token, error });
         }
 
         const decoded = verifyToken(token);
         if (!decoded || decoded.action !== 'RESET_PASSWORD') {
-            return res.status(400).json({ error: 'Invalid or expired password reset link.' });
+            const error = 'Invalid or expired password reset link.';
+            if (isApiRequest(req)) return res.status(400).json({ error });
+            return res.status(400).render('pages/auth/reset-password', { title: 'Reset Password', layout: 'layouts/auth', token, error });
         }
 
-        const user = await prisma.user.findUnique({
-            where: { id: decoded.id },
-        });
-
+        const user = await prisma.user.findUnique({ where: { id: decoded.id } });
         if (!user) {
-            return res.status(404).json({ error: 'User not found.' });
+            const error = 'User not found.';
+            if (isApiRequest(req)) return res.status(404).json({ error });
+            return res.status(404).render('pages/auth/reset-password', { title: 'Reset Password', layout: 'layouts/auth', token, error });
         }
 
         const hashedPassword = await hashPassword(newPassword);
@@ -304,9 +402,13 @@ exports.resetPassword = async (req, res, next) => {
             },
         });
 
-        return res.status(200).json({
-            message: 'Password reset successfully! You can now log in with your new password.',
-        });
+        if (isApiRequest(req)) {
+            return res.status(200).json({
+                message: 'Password reset successfully! You can now log in with your new password.',
+            });
+        }
+
+        res.redirect('/auth/login');
     } catch (err) {
         next(err);
     }
@@ -315,7 +417,7 @@ exports.resetPassword = async (req, res, next) => {
 exports.logout = (req, res) => {
     res.clearCookie('token');
     if (isApiRequest(req)) {
-        return res.status(200).json({ message: 'Logout successfully' });
+        return res.status(200).json({ message: 'Logged out successfully' });
     }
     res.redirect('/auth/login');
 };

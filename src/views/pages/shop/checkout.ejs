@@ -1,0 +1,119 @@
+<!-- views/modals/checkout.ejs -->
+<div id="checkout-modal" class="modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="modal-content modal-canvas-wrapper slide-up relative w-[1044px] h-[1320px] scale-[0.50] sm:scale-[0.60] md:scale-[0.70] origin-center -my-32 -mx-24 sm:-my-20">
+        
+        <!-- Modal Card Container -->
+        <div class="modal-card absolute top-0 left-0 w-[1044px] h-[1320px] overflow-hidden"></div>
+        
+        <!-- Close Button -->
+        <button 
+            type="button" 
+            onclick="closeModal('checkout-modal', true)" 
+            class="all-unset btn-close-circle absolute top-10 left-[940px] w-[60px] h-[60px] cursor-pointer flex items-center justify-center z-10" 
+            title="Close"
+        >
+            <i data-feather="x" class="w-8 h-8 stroke-[2.5]"></i>
+        </button>
+
+        <!-- Title -->
+        <div class="modal-title absolute top-[120px] left-[86px] w-[460px] h-[47px] flex items-center font-bold text-[40px] tracking-wide-2xl leading-[normal] whitespace-nowrap">
+            Checkout
+        </div>
+
+        <form action="/orders/checkout" method="POST">
+            <!-- Delivery Address Block -->
+            <div class="modal-title absolute top-[195px] left-20 w-[882px] h-[120px]">
+                <div class="flex items-center justify-between w-full h-[30px] mb-2">
+                    <span class="font-bold text-xl tracking-wide-lg flex items-center gap-2">
+                        <i data-feather="map-pin" class="w-6 h-6 modal-text-muted"></i> Delivery Address
+                    </span>
+                    <button type="button" class="all-unset cursor-pointer modal-text-muted hover:opacity-80 transition-opacity">
+                        <i data-feather="edit-2" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-4 rounded-xl border border-(--border-opacity) bg-(--bg-main) grid grid-cols-3 gap-4 text-lg">
+                    <div>
+                        <p class="font-bold"><%= user ? user.name : 'N/A' %></p>
+                        <input type="text" name="phoneNumber" placeholder="Phone Number" value="<%= checkoutDetails ? checkoutDetails.phoneNumber : '' %>" class="modal-text-muted bg-transparent border-none focus:outline-none w-full" required />
+                    </div>
+                    <div class="col-span-2 modal-text-muted leading-relaxed">
+                        <textarea name="shippingAddress" placeholder="Enter delivery address..." class="w-full bg-transparent border-none focus:outline-none resize-none" rows="2" required><%= checkoutDetails ? checkoutDetails.shippingAddress : '' %></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ordered Products Table Header -->
+            <div class="modal-title absolute top-[355px] left-20 w-[882px] h-10 flex items-center">
+                <div class="w-[380px] flex items-center h-10 font-regular text-xl tracking-wide-lg">Products Ordered</div>
+                <div class="w-[140px] flex items-center justify-center h-10 font-regular text-xl tracking-wide-lg">Unit Price</div>
+                <div class="w-[140px] flex items-center justify-center h-10 font-regular text-xl tracking-wide-lg">Amount</div>
+                <div class="w-[222px] flex items-center justify-end h-10 font-regular text-xl tracking-wide-lg">Item Subtotal</div>
+            </div>
+
+            <img class="absolute top-[405px] left-20 w-[882px] h-px object-cover opacity-30" src="img/line-9.svg" alt="Divider" />
+
+            <!-- Ordered Items List -->
+            <div class="modal-title absolute top-[430px] left-20 w-[882px] max-h-[200px] overflow-y-auto scrollbar-none space-y-4">
+                <% 
+                    let merchandiseSubtotal = 0;
+                    if (cart && cart.items && cart.items.length > 0) { 
+                        cart.items.forEach((item) => { 
+                            const itemTotal = Number(item.product.price) * item.quantity;
+                            merchandiseSubtotal += itemTotal;
+                %>
+                            <div class="flex items-center w-full h-[40px]">
+                                <div class="w-[380px] font-regular text-xl tracking-wide-lg truncate"><%= item.product.name %></div>
+                                <div class="w-[140px] text-center font-regular text-xl tracking-wide-lg modal-text-muted">RM<%= Number(item.product.price).toFixed(2) %></div>
+                                <div class="w-[140px] text-center font-regular text-xl tracking-wide-lg modal-text-muted"><%= item.quantity %></div>
+                                <div class="w-[222px] text-right font-bold text-xl tracking-wide-lg">RM<%= itemTotal.toFixed(2) %></div>
+                            </div>
+                <% 
+                        }); 
+                    } else { 
+                %>
+                    <div class="text-center py-4 modal-text-muted">No items in checkout.</div>
+                <% } %>
+            </div>
+
+            <img class="absolute top-[640px] left-20 w-[882px] h-px object-cover opacity-30" src="img/line-9.svg" alt="Divider" />
+
+            <!-- Voucher Row -->
+            <div class="modal-title absolute top-[665px] left-20 w-[882px] flex items-center justify-between h-[50px]">
+                <span class="font-bold text-xl tracking-wide-lg flex items-center gap-2">
+                    <i data-feather="percent" class="w-6 h-6"></i> Voucher / Discount
+                </span>
+                <button type="button" class="all-unset cursor-pointer font-medium text-xl tracking-tight-md modal-text-muted hover:text-(--text-main) transition-colors">
+                    Select Voucher >
+                </button>
+            </div>
+
+            <img class="absolute top-[735px] left-20 w-[882px] h-px object-cover opacity-30" src="img/line-9.svg" alt="Divider" />
+
+            <!-- Financial Summary Breakdown -->
+            <% 
+                const shippingSubtotal = 0.00;
+                const voucherDiscount = 0.00;
+                const totalPayment = merchandiseSubtotal + shippingSubtotal - voucherDiscount;
+            %>
+            <div class="modal-title absolute top-[765px] left-20 w-[882px] space-y-4 text-right">
+                <p class="modal-text-muted text-xl tracking-tight-md">Merchandise Subtotal: <span class="font-bold text-(--text-main) ml-4">RM<%= merchandiseSubtotal.toFixed(2) %></span></p>
+                <p class="modal-text-muted text-xl tracking-tight-md">Shipping Subtotal: <span class="font-bold text-(--text-main) ml-4">RM<%= shippingSubtotal.toFixed(2) %></span></p>
+                <p class="modal-text-muted text-xl tracking-tight-md">Voucher Discount: <span class="font-bold text-(--text-main) ml-4">-RM<%= voucherDiscount.toFixed(2) %></span></p>
+                <p class="text-2xl font-bold tracking-wide-md pt-2">Total Payment: <span class="text-4xl font-bold ml-4">RM<%= totalPayment.toFixed(2) %></span></p>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="absolute top-[1160px] left-[682px] w-[280px] h-20">
+                <button 
+                    type="submit" 
+                    class="all-unset btn-primary-action w-[280px] h-20 cursor-pointer flex items-center justify-center <%= (!cart || !cart.items || cart.items.length === 0) ? 'pointer-events-none opacity-50' : '' %>"
+                >
+                    <span class="font-bold text-2xl tracking-tight-md">
+                        Place Order
+                    </span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>

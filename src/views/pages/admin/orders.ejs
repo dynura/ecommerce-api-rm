@@ -1,0 +1,90 @@
+<!-- views/admin/orders.ejs -->
+<div class="max-w-5xl mx-auto p-4 sm:p-6 font-inter space-y-6">
+    <!-- Header -->
+    <div class="border-b border-(--border-color) pb-4">
+        <h1 class="text-2xl font-bold tracking-tight-md uppercase text-(--text-main)">
+            Admin Order Management
+        </h1>
+        <p class="text-xs uppercase tracking-wide-md font-medium text-(--text-muted)">
+            Review customer orders and update fulfillment statuses
+        </p>
+    </div>
+
+    <!-- Orders List -->
+    <div class="space-y-4">
+        <% if (typeof orders !== 'undefined' && orders.length > 0) { %>
+            <% orders.forEach(order => { %>
+                <div class="card p-6 slide-up font-inter">
+                    <!-- Order Header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-(--border-color) gap-2">
+                        <div>
+                            <span class="text-xs uppercase tracking-wide-md font-bold text-(--text-muted)">Order ID</span>
+                            <h4 class="text-base font-bold text-(--text-main) font-mono">#<%= order.id %></h4>
+                            <% if (order.user) { %>
+                                <p class="text-xs text-(--text-muted)">Customer: <%= order.user.name || order.user.email %></p>
+                            <% } %>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <!-- Status Selector Form aligned with Prisma Enum -->
+                            <select 
+                                onchange="updateOrderStatus('<%= order.id %>', this.value)"
+                                class="px-3 py-1.5 text-xs font-bold uppercase tracking-wide-md rounded border border-(--border-color) bg-(--bg-main) text-(--text-main) cursor-pointer focus:outline-none"
+                            >
+                                <option value="PENDING" <%= order.status === 'PENDING' ? 'selected' : '' %>>PENDING</option>
+                                <option value="PAID" <%= order.status === 'PAID' ? 'selected' : '' %>>PAID</option>
+                                <option value="CANCEL_REQUESTED" <%= order.status === 'CANCEL_REQUESTED' ? 'selected' : '' %>>CANCEL REQUESTED</option>
+                                <option value="SHIPPED" <%= order.status === 'SHIPPED' ? 'selected' : '' %>>SHIPPED</option>
+                                <option value="DELIVERED" <%= order.status === 'DELIVERED' ? 'selected' : '' %>>DELIVERED</option>
+                                <option value="CANCELLED" <%= order.status === 'CANCELLED' ? 'selected' : '' %>>CANCELLED</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Order Items Breakdown -->
+                    <div class="py-4 space-y-2 divide-y divide-(--border-color)">
+                        <% if (order.items && order.items.length > 0) { %>
+                            <% order.items.forEach(item => { %>
+                                <div class="pt-2 flex justify-between items-center text-sm">
+                                    <div>
+                                        <span class="font-bold text-(--text-main)"><%= item.product ? item.product.name : 'Product' %></span>
+                                        <span class="text-xs text-(--text-muted) ml-2">x<%= item.quantity %></span>
+                                    </div>
+                                    <span class="font-semibold text-(--text-main)">$<%= Number(item.price * item.quantity).toFixed(2) %></span>
+                                </div>
+                            <% }); %>
+                        <% } %>
+                    </div>
+
+                    <!-- Order Footer -->
+                    <div class="pt-4 border-t border-(--border-color) flex justify-between items-center">
+                        <span class="text-xs uppercase tracking-wide-md font-bold text-(--text-muted)">Total Amount</span>
+                        <span class="text-lg font-bold text-(--text-main)">$<%= Number(order.totalAmount || 0).toFixed(2) %></span>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="card p-8 text-center text-xs text-(--text-muted) uppercase tracking-wide-md">
+                No orders placed yet across the platform.
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    async function updateOrderStatus(orderId, newStatus) {
+        try {
+            const res = await fetch(`/admin/orders/${orderId}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            });
+            if (!res.ok) {
+                alert('Failed to update order status');
+                window.location.reload();
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error updating status');
+        }
+    }
+</script>

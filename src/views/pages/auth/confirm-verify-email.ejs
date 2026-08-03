@@ -1,0 +1,29 @@
+<!-- pages/auth/confirm-verify-email.ejs -->
+<div class="card w-full max-w-md p-6 sm:p-8 slide-up text-center font-inter">
+    <!-- Check Circle Icon Container -->
+    <div class="w-12 h-12 rounded-full bg-(--bg-main) text-(--text-main) flex items-center justify-center mx-auto mb-4 border border-(--border-color)">
+        <i data-feather="check-circle" class="w-6 h-6"></i>
+    </div>
+
+    <h2 class="text-xl font-bold tracking-tight-md uppercase text-(--text-main) mb-2">
+        Email Verified!
+    </h2>
+
+    <p class="text-xs font-regular text-(--text-muted) leading-relaxed mb-6">
+        Your email address has been successfully confirmed. You will be automatically redirected to the login page in a few seconds...
+    </p>
+
+    <a 
+        href="/auth/login" 
+        class="btn-primary-action inline-block w-full py-3 font-bold text-xs uppercase tracking-tight-md text-center cursor-pointer"
+    >
+        Redirect Now
+    </a>
+</div>
+
+<script>
+    // Automatic redirect to login page after 4 seconds
+    setTimeout(() => {
+        window.location.href = '/auth/login';
+    }, 4000);
+</script>

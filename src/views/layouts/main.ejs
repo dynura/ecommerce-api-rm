@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Store' %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-(--bg-main) text-(--text-main)">
+
+    <!-- Shared Navbar -->
+    <%- include('../components/navbar') %>
+
+    <!-- Main Content Body: Bounded & Centered Container -->
+    <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grow">
+        <%- include('../components/alert') %>
+        <%- body %>
+    </main>
+
+    <!-- Shared Footer -->
+    <%- include('../components/footer') %>
+
+    <!-- Global Modals & Overlays -->
+    <%- include('../pages/user/profile') %>
+    <%- include('../pages/shop/orders') %>
+    <%- include('../pages/shop/cart') %>
+    <%- include('../pages/shop/checkout') %>
+    <%- include('../pages/shop/product') %>
+
+    <!-- Feather Icons Script -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+        feather.replace();
+    </script>
+
+    <!-- Global Utility Scripts (Dark Mode & Modals) -->
+    <script>
+        // Dark Mode Toggle Logic
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+
+            const content = modal.querySelector('.modal-content');
+            if (content) {
+                content.classList.remove('slide-down-out');
+                content.classList.add('slide-up');
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal(id, animate = false) {
+            const modal = id ? document.getElementById(id) : null;
+            if (!modal) return;
+
+            const content = modal.querySelector('.modal-content');
+
+            if (animate && content) {
+                content.classList.remove('slide-up');
+                content.classList.add('slide-down-out');
+
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    content.classList.remove('slide-down-out');
+                }, 250);
+            } else {
+                // Instant hide for Check Out and other action buttons
+                modal.classList.add('hidden');
+                if (content) content.classList.remove('slide-up', 'slide-down-out');
+            }
+        }
+    </script>
+</body>
+</html>

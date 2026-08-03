@@ -1,0 +1,29 @@
+<!-- pages/auth/verify-email.ejs -->
+<div class="card w-full max-w-md p-6 sm:p-8 slide-down text-center font-inter">
+    <!-- Email Icon Container -->
+    <div class="w-12 h-12 rounded-full bg-(--bg-main) text-(--text-main) flex items-center justify-center mx-auto mb-4 border border-(--border-color)">
+        <i data-feather="mail" class="w-6 h-6"></i>
+    </div>
+
+    <h2 class="text-xl font-bold tracking-tight-md uppercase text-(--text-main) mb-2">
+        Check Your Inbox
+    </h2>
+    
+    <p class="text-xs font-regular text-(--text-muted) leading-relaxed mb-6">
+        We have sent a verification link to your email address. Please click the link inside to verify and activate your account.
+    </p>
+
+    <!-- Resend Link Button Form -->
+    <form action="/auth/resend-verification" method="POST">
+        <button 
+            type="submit" 
+            class="btn-primary-action w-full py-3 font-bold text-xs uppercase tracking-tight-md cursor-pointer"
+        >
+            Resend Verification Link
+        </button>
+    </form>
+
+    <div class="mt-6 text-xs text-(--text-muted) font-regular">
+        Wrong email? <a href="/auth/register" class="text-(--text-main) font-bold hover:underline">Back to Register</a>
+    </div>
+</div>

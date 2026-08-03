@@ -1,0 +1,155 @@
+<!-- views/shop/home.ejs -->
+<div class="space-y-10 w-full font-inter">
+
+    <!-- 1. HERO BANNER GRID -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Main Carousel -->
+        <div class="lg:col-span-2 relative overflow-hidden rounded-lg border border-(--border-opacity) bg-(--text-main) text-(--bg-main) h-64 md:h-72 flex items-center justify-center text-center p-6 shadow-(--drop-shadow) group">
+            <div id="banner-slides" class="w-full slide-left">
+                <div class="space-y-2">
+                    <h1 class="text-3xl md:text-5xl font-bold tracking-wide-xl uppercase">SEASONAL SALE</h1>
+                    <p class="text-xs md:text-sm tracking-wide-2xl uppercase opacity-80 font-regular">DISCOVER EXCLUSIVE DISCOUNTS TODAY</p>
+                </div>
+            </div>
+            <!-- Slide Indicators -->
+            <div class="absolute bottom-3 flex gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-(--bg-main) opacity-100"></span>
+                <span class="w-2 h-2 rounded-full bg-(--bg-main) opacity-40"></span>
+                <span class="w-2 h-2 rounded-full bg-(--bg-main) opacity-40"></span>
+            </div>
+        </div>
+
+        <!-- Side Promo Banners -->
+        <div class="flex flex-col gap-4 h-64 md:h-72">
+            <div class="flex-1 card flex flex-col justify-center items-center p-4 text-center slide-right">
+                <span class="text-xs uppercase tracking-wide-2xl font-medium text-(--text-muted)">SPECIAL VOUCHERS</span>
+                <span class="text-lg font-bold uppercase text-(--text-main) tracking-wide-sm">UP TO 40% DISCOUNT</span>
+            </div>
+            <div class="flex-1 card flex flex-col justify-center items-center p-4 text-center slide-right">
+                <span class="text-xs uppercase tracking-wide-2xl font-medium text-(--text-muted)">TOP DEALS</span>
+                <div class="flex items-baseline gap-1 text-(--text-main)">
+                    <span class="text-xs font-regular">UP TO</span>
+                    <span class="text-3xl font-bold tracking-tight-sm">50</span>
+                    <span class="text-xs font-regular">% OFF</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. CATEGORIES SECTION -->
+    <section class="space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wide-xl text-(--text-main)">CATEGORIES</h3>
+        <div class="relative group">
+            <div id="cat-scroll" class="flex gap-4 overflow-x-auto scrollbar-none scroll-smooth py-2">
+                <% const safeCategories = typeof categories !== 'undefined' ? categories : []; %>
+                <% if (safeCategories.length > 0) { %>
+                    <% safeCategories.forEach((category) => { %>
+                        <a href="/shop/search?categoryId=<%= category.id %>" class="shrink-0 w-28 h-28 grid-item hover:scale-105 transition-transform duration-300 flex items-center justify-center p-2 text-center">
+                            <span class="text-xs font-medium text-(--text-muted)"><%= category.name %></span>
+                        </a>
+                    <% }); %>
+                <% } else { %>
+                    <p class="text-xs text-(--text-muted)">No categories found.</p>
+                <% } %>
+            </div>
+
+            <button id="cat-prev" onclick="scrollCarousel('cat-scroll', -300)" class="btn-close-circle hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center z-10 cursor-pointer">
+                <i data-feather="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button id="cat-next" onclick="scrollCarousel('cat-scroll', 300)" class="btn-close-circle absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center z-10 cursor-pointer">
+                <i data-feather="chevron-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- 3. SHOCKING SALE SECTION -->
+    <section class="space-y-4">
+        <div class="flex items-center gap-3">
+            <h3 class="text-xs font-bold uppercase tracking-wide-xl text-(--text-main)">SHOCKING SALE</h3>
+            <span id="countdown" class="btn-primary-action font-mono text-xs font-bold px-2.5 py-1 rounded">
+                00:00:00
+            </span>
+        </div>
+
+        <div id="shock-scroll" class="flex gap-4 overflow-x-auto scrollbar-none py-2 cursor-grab active:cursor-grabbing select-none">
+            <% const safeShockingSales = typeof shockingSales !== 'undefined' ? shockingSales : []; %>
+            <% if (safeShockingSales.length > 0) { %>
+                <% safeShockingSales.forEach((product) => { %>
+                    <a href="/shop/product/<%= product.id %>" class="shrink-0 w-40 space-y-2 cursor-pointer">
+                        <div class="w-40 h-40 grid-item flex items-center justify-center hover:scale-105 transition-transform duration-300 overflow-hidden">
+                            <% if (product.imageUrl) { %>
+                                <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-full h-full object-cover" />
+                            <% } else { %>
+                                <i data-feather="image" class="w-6 h-6 text-(--text-muted) opacity-40"></i>
+                            <% } %>
+                        </div>
+                        <p class="text-xs font-bold tracking-tight-sm text-(--text-main) text-center">RM <%= Number(product.price).toFixed(2) %></p>
+                    </a>
+                <% }); %>
+            <% } else { %>
+                <p class="text-xs text-(--text-muted)">No sale items active right now.</p>
+            <% } %>
+        </div>
+    </section>
+
+    <!-- 4. TOP PRODUCTS SECTION -->
+    <section class="space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wide-xl text-(--text-main)">TOP PRODUCTS</h3>
+        <div class="relative group">
+            <div id="top-scroll" class="flex gap-4 overflow-x-auto scrollbar-none scroll-smooth py-2">
+                <% const safeTopProducts = typeof topProducts !== 'undefined' ? topProducts : []; %>
+                <% if (safeTopProducts.length > 0) { %>
+                    <% safeTopProducts.forEach((product) => { %>
+                        <a href="/shop/product/<%= product.id %>" class="shrink-0 w-44 h-44 grid-item hover:scale-105 transition-transform duration-300 flex items-center justify-center focus:outline-none cursor-pointer overflow-hidden p-2 flex-col gap-2">
+                            <% if (product.imageUrl) { %>
+                                <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-24 h-24 object-cover" />
+                            <% } else { %>
+                                <i data-feather="package" class="w-8 h-8 text-(--text-muted) opacity-40"></i>
+                            <% } %>
+                            <span class="text-xs font-regular text-(--text-main) truncate w-full text-center"><%= product.name %></span>
+                        </a>
+                    <% }); %>
+                <% } else { %>
+                    <p class="text-xs text-(--text-muted)">No top products available.</p>
+                <% } %>
+            </div>
+
+            <button id="top-prev" onclick="scrollCarousel('top-scroll', -300)" class="btn-close-circle hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center z-10 cursor-pointer">
+                <i data-feather="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button id="top-next" onclick="scrollCarousel('top-scroll', 300)" class="btn-close-circle absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center z-10 cursor-pointer">
+                <i data-feather="chevron-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- 5. DAILY DISCOVERY SECTION -->
+    <section class="space-y-6 pt-4">
+        <h3 class="text-xs font-bold uppercase tracking-wide-xl text-(--text-main)">DAILY DISCOVERY</h3>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <% const safeDailyDiscovery = typeof dailyDiscovery !== 'undefined' ? dailyDiscovery : []; %>
+            <% if (safeDailyDiscovery.length > 0) { %>
+                <% safeDailyDiscovery.forEach((product) => { %>
+                    <a href="/shop/product/<%= product.id %>" class="aspect-square grid-item hover:scale-105 transition-transform duration-300 flex flex-col items-center justify-center focus:outline-none cursor-pointer p-2 overflow-hidden">
+                        <% if (product.imageUrl) { %>
+                            <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-full h-24 object-cover rounded" />
+                        <% } else { %>
+                            <i data-feather="grid" class="w-6 h-6 text-(--text-muted) opacity-30"></i>
+                        <% } %>
+                        <span class="text-xs font-regular text-(--text-main) truncate mt-2 w-full text-center"><%= product.name %></span>
+                    </a>
+                <% }); %>
+            <% } else { %>
+                <p class="text-xs text-(--text-muted) col-span-full">No products found.</p>
+            <% } %>
+        </div>
+
+        <div class="text-center pt-6">
+            <a href="daily-discovery" class="btn-primary-action inline-block px-12 py-3 font-bold text-xs uppercase tracking-tight-md">
+                SEE MORE
+            </a>
+        </div>
+    </section>
+
+</div>

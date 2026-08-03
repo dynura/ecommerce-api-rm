@@ -3,6 +3,22 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const { authLimiter } = require('../middleware/rateLimiter');
 
+// ==========================================
+// 1. PAGE RENDERING ROUTES (EJS Views)
+// ==========================================
+
+router.get('/login', authController.renderLogin);
+router.get('/register', authController.renderRegister);
+router.get('/forgot-password', authController.renderForgotPassword);
+router.get('/reset-password', authController.renderResetPassword);
+router.get('/verify-email', authController.renderVerifyEmail);
+router.get('/confirm-verify-email', authController.renderConfirmVerifyEmail);
+router.get('/admin/login', authController.renderAdminLogin);
+
+// ==========================================
+// 2. ACTION / REST API ENDPOINTS
+// ==========================================
+
 /**
  * @openapi
  * /auth/register:
@@ -33,9 +49,9 @@ const { authLimiter } = require('../middleware/rateLimiter');
  *       200:
  *         description: User registered successfully
  *       400:
- *         description: Missing fields, passwords do not match, or user already exists
+ *         description: Missing fields, passwords do not match, weak password, or email exists
  */
-router.post('/register', authController.register);
+router.post('/register', authLimiter, authController.register);
 
 /**
  * @openapi
@@ -61,9 +77,11 @@ router.post('/register', authController.register);
  *       200:
  *         description: Login successful
  *       401:
- *         description: Invalid credentials or unverified email
+ *         description: Invalid credentials
+ *       403:
+ *         description: Email not verified
  */
-router.post('/login', authController.login);
+router.post('/login', authLimiter, authController.login);
 
 /**
  * @openapi
@@ -88,14 +106,16 @@ router.post('/login', authController.login);
  *     responses:
  *       200:
  *         description: Admin authentication successful
+ *       401:
+ *         description: Invalid credentials
  *       403:
  *         description: Access denied - Admin accounts only
  */
-router.post('/admin/login', authController.adminLogin);
+router.post('/admin/login', authLimiter, authController.adminLogin);
 
 /**
  * @openapi
- * /auth/verify-email:
+ * /auth/verify-email-action:
  *   get:
  *     summary: Verify email via token
  *     tags: [Auth]
@@ -111,7 +131,7 @@ router.post('/admin/login', authController.adminLogin);
  *       400:
  *         description: Invalid or expired token
  */
-router.get('/verify-email', authController.verifyEmail);
+router.get('/verify-email-action', authController.verifyEmail);
 
 /**
  * @openapi
@@ -133,8 +153,10 @@ router.get('/verify-email', authController.verifyEmail);
  *     responses:
  *       200:
  *         description: Reset email dispatched
+ *       400:
+ *         description: Email missing
  */
-router.post('/forgot-password', authController.forgotPassword);
+router.post('/forgot-password', authLimiter, authController.forgotPassword);
 
 /**
  * @openapi
@@ -163,8 +185,10 @@ router.post('/forgot-password', authController.forgotPassword);
  *         description: Password updated successfully
  *       400:
  *         description: Invalid token or password mismatch
+ *       404:
+ *         description: User not found
  */
-router.post('/reset-password', authController.resetPassword);
+router.post('/reset-password', authLimiter, authController.resetPassword);
 
 /**
  * @openapi
@@ -177,9 +201,6 @@ router.post('/reset-password', authController.resetPassword);
  *         description: Logged out successfully
  */
 router.post('/logout', authController.logout);
-
-// Page view renders
-router.get('/register', authController.renderRegister);
-router.get('/login', authController.renderLogin);
+router.get('/logout', authController.logout);
 
 module.exports = router;

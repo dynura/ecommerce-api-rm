@@ -1,0 +1,86 @@
+<!-- pages/auth/login.ejs -->
+<div class="card w-full max-w-md p-6 sm:p-8 slide-up text-center font-inter">
+    <h2 class="text-xl font-bold tracking-tight-md uppercase text-(--text-main) mb-1">
+        Shop Your Needs Here
+    </h2>
+    <p class="text-xs uppercase tracking-wide-md font-medium text-(--text-muted) mb-6">
+        Log in to access your shopping cart
+    </p>
+
+    <form action="login" method="POST" class="space-y-4 text-left">
+        <!-- Username Field -->
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                Email
+            </label>
+            <input 
+                type="email" 
+                name="email" 
+                placeholder="john.doe@example.com" 
+                required
+                class="w-full px-4 py-2.5 text-sm rounded-md border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+            />
+        </div>
+
+        <!-- Password Field with Toggle -->
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                Password
+            </label>
+            <div class="relative flex items-center">
+                <input 
+                    type="password" 
+                    id="login-password" 
+                    name="password" 
+                    placeholder="••••••••" 
+                    required
+                    class="w-full pl-4 pr-10 py-2.5 text-sm rounded-md border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+                />
+                <button 
+                    type="button" 
+                    onclick="togglePassword('login-password', 'toggle-icon-1')" 
+                    class="absolute right-3 text-(--text-muted) hover:text-(--text-main) focus:outline-none cursor-pointer"
+                    title="Toggle Password Visibility"
+                >
+                    <i id="toggle-icon-1" data-feather="eye-off" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+            type="submit" 
+            class="btn-primary-action w-full py-3 font-bold text-xs uppercase tracking-tight-md mt-2 cursor-pointer"
+        >
+            Sign In
+        </button>
+
+        <!-- Form Links -->
+        <div class="flex items-center justify-between text-xs text-(--text-muted) font-regular pt-2">
+            <a href="forgot-password" class="hover:text-(--text-main) transition-colors">
+                Forgot Password?
+            </a>
+            <p>
+                Need an account? 
+                <a href="register" class="text-(--text-main) font-bold hover:underline">
+                    Register
+                </a>
+            </p>
+        </div>
+    </form>
+</div>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.setAttribute('data-feather', 'eye');
+        } else {
+            input.type = 'password';
+            icon.setAttribute('data-feather', 'eye-off');
+        }
+        feather.replace();
+    }
+</script>

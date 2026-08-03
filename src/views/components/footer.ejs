@@ -1,0 +1,83 @@
+<!-- views/components/footer.ejs -->
+<footer class="card rounded-none border-b-0 border-x-0 mt-16 pt-12 pb-8 px-6 relative">
+    <div class="container mx-auto max-w-7xl">
+        <!-- 5-Column Grid Layout -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+            
+            <!-- Column 1: Customer Support -->
+            <div>
+                <h4 class="font-bold text-sm tracking-wider uppercase mb-4 text-[var(--text-main)]">Customer Support</h4>
+                <ul class="space-y-2 text-sm text-[var(--text-muted)]">
+                    <li><a href="/help" class="hover:text-[var(--text-main)] transition-colors">Help Center</a></li>
+                    <li><a href="/help/how-to-buy" class="hover:text-[var(--text-main)] transition-colors">How To Buy</a></li>
+                    <li><a href="/help/returns" class="hover:text-[var(--text-main)] transition-colors">Returns & Refund</a></li>
+                    <li><a href="/help/contact" class="hover:text-[var(--text-main)] transition-colors">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 2: About E-Commerce -->
+            <div>
+                <h4 class="font-bold text-sm tracking-wider uppercase mb-4 text-[var(--text-main)]">About E-Commerce</h4>
+                <ul class="space-y-2 text-sm text-[var(--text-muted)]">
+                    <li><a href="/about" class="hover:text-[var(--text-main)] transition-colors">About Us</a></li>
+                    <li><a href="/privacy" class="hover:text-[var(--text-main)] transition-colors">Privacy Policy</a></li>
+                    <li><a href="/terms" class="hover:text-[var(--text-main)] transition-colors">Terms & Conditions</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Payment Method -->
+            <div>
+                <h4 class="font-bold text-sm tracking-wider uppercase mb-4 text-[var(--text-main)]">Payment Method</h4>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block bg-[var(--text-main)] text-[var(--bg-main)] font-black text-xs italic tracking-tighter px-2.5 py-1.5 rounded">
+                        stripe
+                    </span>
+                </div>
+            </div>
+
+            <!-- Column 4: Logistics -->
+            <div>
+                <h4 class="font-bold text-sm tracking-wider uppercase mb-4 text-[var(--text-main)]">Logistics</h4>
+                <div class="text-[var(--text-main)]">
+                    <i data-feather="truck" class="w-8 h-8"></i>
+                </div>
+            </div>
+
+            <!-- Column 5: Follow Us -->
+            <div>
+                <h4 class="font-bold text-sm tracking-wider uppercase mb-4 text-[var(--text-main)]">Follow Us</h4>
+                <div class="flex items-center gap-3 text-[var(--text-main)]">
+                    <a href="#" class="p-1 hover:opacity-75 transition-opacity" title="Facebook">
+                        <i data-feather="facebook" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#" class="p-1 hover:opacity-75 transition-opacity" title="Instagram">
+                        <i data-feather="instagram" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#" class="p-1 hover:opacity-75 transition-opacity" title="TikTok">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.245V2h-3.445v13.672a2.896 2.896 0 0 1-5.201 1.743l-.002-.001a2.895 2.895 0 0 1 3.183-4.51v-3.5a6.329 6.329 0 0 0-5.394 2.379 6.393 6.393 0 0 0 1.096 8.82 6.331 6.331 0 0 0 8.003-.503 6.388 6.388 0 0 0 1.759-4.499V9.288a8.16 8.16 0 0 0 4.771 1.523V7.366a4.823 4.823 0 0 1-1.002-.68z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="p-1 hover:opacity-75 transition-opacity" title="LinkedIn">
+                        <i data-feather="linkedin" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Copyright Line & Scroll-to-Top Button -->
+        <div class="border-t border-[var(--border-color)] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 relative text-xs text-[var(--text-muted)]">
+            <p>© Copyright <%= new Date().getFullYear() %> • All right reserved • For personal use only</p>
+
+            <button 
+                type="button"
+                onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
+                class="bg-[var(--text-main)] text-[var(--bg-main)] p-2.5 rounded-full hover:opacity-90 transition-opacity focus:outline-none" 
+                title="Scroll to Top"
+            >
+                <i data-feather="chevron-up" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+</footer>

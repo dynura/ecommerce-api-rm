@@ -1,0 +1,234 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Monochrome Palette */
+  --bg-main: #f4f4f5;       /* Primary background */
+  --bg-surface: #e4e4e7;    /* Cards, Modals, Grids */
+  --border-color: rgba(161, 161, 170, 0.35);  
+  --text-muted: #52525b;    /* Secondary Text & Icons */
+  --text-main: #18181b;     /* Primary Text / Dark Mode Base */
+
+  /* Component Tokens */
+  --border-opacity: rgba(161, 161, 170, 0.25);
+  --drop-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.05), 0 8px 10px -6px rgba(24, 24, 27, 0.03);
+  --modal-overlay: rgba(24, 24, 27, 0.4);
+  
+  /* Standard Transition */
+  --transition-slide: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+}
+
+/* Dark Mode Overrides */
+body.dark-mode {
+  --bg-main: #18181b;
+  --bg-surface: #27272a;
+  --border-color: rgba(161, 161, 170, 0.3);
+  --text-muted: #a1a1aa;
+  --text-main: #f4f4f5;
+  --border-opacity: rgba(161, 161, 170, 0.25);
+  --drop-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  --modal-overlay: rgba(0, 0, 0, 0.7);
+}
+
+@layer base {
+  html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    transition: background-color 0.5s ease, color 0.5s ease;
+    min-height: 100vh;
+  }
+
+  input, button, select, textarea {
+    font-family: inherit;
+  }
+}
+
+/* ==========================================================================
+   Typography Utilities
+   ========================================================================== */
+.font-inter {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* Font Weights */
+.font-light { font-weight: 300; }
+.font-regular { font-weight: 400; }
+.font-medium { font-weight: 500; }
+.font-bold { font-weight: 700; }
+
+/* Letter Spacing (Tracking) Utilities */
+.tracking-tight-sm { letter-spacing: 1.00px; }
+.tracking-tight-md { letter-spacing: 1.20px; }
+.tracking-wide-sm  { letter-spacing: 1.60px; }
+.tracking-wide-md  { letter-spacing: 1.80px; }
+.tracking-wide-lg  { letter-spacing: 2.00px; }
+.tracking-wide-xl  { letter-spacing: 2.40px; }
+.tracking-wide-2xl { letter-spacing: 4.00px; }
+.tracking-wide-3xl { letter-spacing: 4.80px; }
+
+/* ==========================================================================
+   Base Component & Input Styles
+   ========================================================================== */
+.card, .mono-card, .grid-item, .btn {
+  box-shadow: var(--drop-shadow);
+  border: 1px solid var(--border-opacity);
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+}
+
+.modal-content {
+  box-shadow: var(--drop-shadow);
+  border: 1px solid var(--border-opacity);
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  padding: 1.5rem;
+}
+
+input[type="text"], input[type="email"], input[type="password"] {
+  border-color: var(--border-opacity) !important;
+}
+
+/* ==========================================================================
+   Modal Canvas Wrappers & Cards
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--modal-overlay);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-canvas-wrapper {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.modal-card {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border-radius: 20px;
+  box-shadow: var(--drop-shadow);
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+.modal-title {
+  color: var(--text-main);
+}
+
+.modal-text-muted {
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Interactive Controls & Buttons
+   ========================================================================== */
+.qty-btn {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.qty-btn:hover {
+  opacity: 0.8;
+}
+
+.qty-input {
+  background: transparent;
+  color: var(--text-main);
+  border: none;
+  text-align: center;
+}
+
+.qty-input:focus {
+  outline: none;
+}
+
+.btn-close-circle {
+  background-color: var(--text-main);
+  color: var(--bg-main);
+  border-radius: 9999px;
+  box-shadow: var(--drop-shadow);
+  transition: opacity 0.2s ease;
+}
+
+.btn-close-circle:hover {
+  opacity: 0.8;
+}
+
+.btn-primary-action {
+  background-color: var(--text-main);
+  color: var(--bg-main);
+  border-radius: 1rem;
+  transition: opacity 0.2s ease;
+}
+
+.btn-primary-action:hover {
+  opacity: 0.9;
+}
+
+.btn-outline-action {
+  border: 1px solid var(--text-main);
+  color: var(--text-main);
+  border-radius: 1rem;
+  transition: opacity 0.2s ease;
+}
+
+.btn-outline-action:hover {
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+.slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.slide-down { animation: slideDown 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.slide-left { animation: slideLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.slide-right { animation: slideRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.slide-down-out { animation: slideDownOut 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes slideDownOut {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(30px); opacity: 0; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideLeft {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideRight {
+  from { transform: translateX(-30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}

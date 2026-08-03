@@ -1,0 +1,135 @@
+<!-- views/shop/daily-discovery.ejs -->
+<div class="space-y-8 slide-up font-inter">
+
+    <!-- Header Title & Description -->
+    <div class="border-b border-(--border-opacity) pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold uppercase tracking-wide-lg text-(--text-main)">Daily Discovery</h1>
+            <p class="text-xs text-(--text-muted) font-regular mt-1">Explore curated products tailored just for you.</p>
+        </div>
+        <div class="text-xs text-(--text-muted) font-medium">
+            Showing <span class="text-(--text-main) font-bold"><%= pagination.showingStart %> - <%= pagination.showingEnd %></span> of <span class="text-(--text-main) font-bold"><%= pagination.totalItems %></span> items
+        </div>
+    </div>
+
+    <!-- Layout: Sidebar Filters + Main Product Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- SIDEBAR FILTERS -->
+        <aside class="space-y-6">
+            <form action="/shop/daily-discovery" method="GET" class="card p-5 space-y-6">
+                <div class="flex items-center justify-between border-b border-(--border-opacity) pb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wide-xl text-(--text-main) flex items-center gap-2">
+                        <i data-feather="filter" class="w-4 h-4 text-(--text-muted)"></i> Filters
+                    </h2>
+                    <a href="/shop/daily-discovery" class="text-[10px] uppercase font-bold tracking-tight-md text-(--text-muted) hover:text-(--text-main) transition-colors">Clear All</a>
+                </div>
+
+                <!-- Price Range Filter -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted)">Price Range (RM)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" name="minPrice" placeholder="MIN" value="<%= filters ? filters.minPrice : '' %>" class="w-full px-3 py-1.5 text-xs rounded-md border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"/>
+                        <span class="text-(--text-muted)">-</span>
+                        <input type="number" name="maxPrice" placeholder="MAX" value="<%= filters ? filters.maxPrice : '' %>" class="w-full px-3 py-1.5 text-xs rounded-md border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"/>
+                    </div>
+                    <button type="submit" class="btn-primary-action w-full py-1.5 text-xs font-bold uppercase tracking-tight-md cursor-pointer">
+                        Apply
+                    </button>
+                </div>
+
+                <!-- Category Checkboxes -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted)">Categories</label>
+                    <div class="space-y-2 max-h-48 overflow-y-auto scrollbar-none pr-1">
+                        <% if (categories && categories.length > 0) { %>
+                            <% categories.forEach((category) => { %>
+                                <label class="flex items-center gap-2 text-xs text-(--text-main) font-regular cursor-pointer hover:text-(--text-muted)">
+                                    <input type="checkbox" name="categoryId" value="<%= category.id %>" <%= filters && filters.categoryId && filters.categoryId.includes(category.id) ? 'checked' : '' %> class="accent-(--text-main) rounded"/>
+                                    <%= category.name %>
+                                </label>
+                            <% }); %>
+                        <% } else { %>
+                            <p class="text-xs text-(--text-muted)">No categories found.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </form>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="lg:col-span-3 space-y-6">
+            
+            <!-- TOP SORT TABS -->
+            <div class="card p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span class="font-bold uppercase tracking-wide-md text-(--text-muted) px-2">Sort By:</span>
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <a href="?sort=relevance" class="<%= (!filters || !filters.sort || filters.sort === 'relevance') ? 'btn-primary-action' : 'btn-outline-action' %> px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-tight-md cursor-pointer">Relevance</a>
+                    <a href="?sort=latest" class="<%= (filters && filters.sort === 'latest') ? 'btn-primary-action' : 'btn-outline-action' %> px-3 py-1.5 rounded-md text-xs font-medium uppercase tracking-tight-md cursor-pointer">Latest</a>
+                    <a href="?sort=top-sales" class="<%= (filters && filters.sort === 'top-sales') ? 'btn-primary-action' : 'btn-outline-action' %> px-3 py-1.5 rounded-md text-xs font-medium uppercase tracking-tight-md cursor-pointer">Top Sales</a>
+                    
+                    <!-- Price Low/High Select Dropdown -->
+                    <select onchange="location = this.value;" class="px-3 py-1.5 rounded-md border border-(--border-color) bg-(--bg-main) text-(--text-main) font-medium text-xs uppercase tracking-tight-md focus:outline-none cursor-pointer">
+                        <option value="?sort=default" <%= (!filters || filters.sort === 'default') ? 'selected' : '' %>>Price: Default</option>
+                        <option value="?sort=low-high" <%= (filters && filters.sort === 'low-high') ? 'selected' : '' %>>Price: Low to High</option>
+                        <option value="?sort=high-low" <%= (filters && filters.sort === 'high-low') ? 'selected' : '' %>>Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- PRODUCT GRID -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                <% if (products && products.length > 0) { %>
+                    <% products.forEach((product) => { %>
+                        <a href="/shop/product/<%= product.id %>" class="group grid-item p-3 space-y-2 hover:scale-105 transition-transform duration-300 flex flex-col justify-between">
+                            <div class="aspect-square rounded bg-(--bg-main) border border-(--border-opacity) flex items-center justify-center overflow-hidden">
+                                <% if (product.imageUrl) { %>
+                                    <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-full h-full object-cover" />
+                                <% } else { %>
+                                    <i data-feather="grid" class="w-8 h-8 text-(--text-muted) opacity-30 group-hover:opacity-60 transition-opacity"></i>
+                                <% } %>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-xs font-regular text-(--text-main) truncate"><%= product.name %></p>
+                                <p class="text-xs font-bold tracking-tight-sm text-(--text-main)">RM <%= Number(product.price).toFixed(2) %></p>
+                            </div>
+                        </a>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-span-full text-center py-12 text-(--text-muted)">
+                        No products available.
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- CUSTOM PAGINATION -->
+            <div class="card p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-(--text-muted) font-regular">Page <span class="font-bold text-(--text-main)"><%= pagination.currentPage %></span> of <span class="font-bold text-(--text-main)"><%= pagination.totalPages %></span></p>
+
+                <div class="flex items-center gap-1.5">
+                    <!-- Previous Button -->
+                    <a href="?page=<%= pagination.currentPage - 1 %>" class="btn-outline-action p-2 rounded-md <%= pagination.currentPage <= 1 ? 'disabled:opacity-40 pointer-events-none' : '' %>" title="Previous Page">
+                        <i data-feather="chevron-left" class="w-4 h-4"></i>
+                    </a>
+
+                    <!-- Page Numbers -->
+                    <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+                        <a href="?page=<%= p %>" class="<%= p === pagination.currentPage ? 'btn-primary-action' : 'btn-outline-action' %> px-3 py-1 text-xs rounded-md font-bold cursor-pointer"><%= p %></a>
+                    <% } %>
+
+                    <!-- Next Button -->
+                    <a href="?page=<%= pagination.currentPage + 1 %>" class="btn-outline-action p-2 rounded-md <%= pagination.currentPage >= pagination.totalPages ? 'disabled:opacity-40 pointer-events-none' : '' %>" title="Next Page">
+                        <i data-feather="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <!-- Custom Jump Input -->
+                <form action="/shop/daily-discovery" method="GET" class="flex items-center gap-2">
+                    <span class="text-xs text-(--text-muted) font-regular">Go to:</span>
+                    <input type="number" name="page" min="1" max="<%= pagination.totalPages %>" placeholder="<%= pagination.currentPage %>" class="w-12 px-2 py-1 text-xs text-center rounded-md border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"/>
+                </form>
+            </div>
+
+        </main>
+    </div>
+</div>

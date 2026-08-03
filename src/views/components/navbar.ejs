@@ -1,0 +1,66 @@
+<nav class="card rounded-none border-t-0 border-x-0 sticky top-0 z-40 px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+    <!-- Logo -->
+    <a href="../pages/shop/home" class="text-xl font-bold tracking-tight text-(--text-main) whitespace-nowrap">
+        E-COMMERCE STORE
+    </a>
+
+    <!-- Search Input -->
+    <div class="flex-1 max-w-md mx-2 sm:mx-6">
+        <form action="../pages/shop/search" method="GET" class="relative flex items-center">
+            <input 
+                type="text" 
+                name="q" 
+                placeholder="Search products..." 
+                class="w-full pl-10 pr-4 py-2 text-sm rounded-md border border-(--border-opacity) bg-(--bg-main) text-(--text-main) focus:outline-none"
+            />
+            <i data-feather="search" class="absolute left-3 w-4 h-4 text-(--text-muted)"></i>
+        </form>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 sm:gap-4">
+        <!-- Cart Icon -->
+        <button type="button" onclick="openModal('cart-modal')" class="p-2 text-(--text-muted) hover:text-(--text-main) transition-colors relative flex items-center focus:outline-none" title="Shopping Cart">
+            <i data-feather="shopping-bag" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Notification Icon -->
+        <a href="../pages/shop/notifications" class="p-2 text-(--text-muted) hover:text-(--text-main) transition-colors relative flex items-center" title="Notifications">
+            <i data-feather="bell" class="w-5 h-5"></i>
+        </a>
+
+        <!-- Profile Icon & Persistent Hover Dropdown -->
+        <div class="relative group py-1">
+            <button type="button" class="p-2 text-(--text-muted) hover:text-(--text-main) flex items-center gap-1 focus:outline-none">
+                <i data-feather="user" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div class="absolute right-0 top-full w-48 card opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto py-2 z-50 shadow-lg">
+                <button 
+                    type="button" 
+                    onclick="openModal('settings-modal')" 
+                    class="w-full text-left px-4 py-2 text-sm text-(--text-main) hover:bg-(--bg-main) focus:outline-none transition-colors"
+                >
+                    Settings
+                </button>
+                <button 
+                    type="button" 
+                    onclick="openModal('orders-modal')" 
+                    class="w-full text-left px-4 py-2 text-sm text-(--text-main) hover:bg-(--bg-main) focus:outline-none transition-colors"
+                >
+                    Orders
+                </button>
+                <a href="../auth/logout" class="block px-4 py-2 text-sm text-red-500 hover:bg-(--bg-main) transition-colors">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Light/Dark Mode Toggle -->
+        <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-md border border-(--border-opacity) text-(--text-muted) hover:text-(--text-main) transition-colors" title="Toggle Theme">
+            <span class="hidden dark:inline"><i data-feather="sun" class="w-5 h-5"></i></span>
+            <span class="inline dark:hidden"><i data-feather="moon" class="w-5 h-5"></i></span>
+        </button>
+    </div>
+</nav>

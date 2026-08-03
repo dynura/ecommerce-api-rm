@@ -1,0 +1,46 @@
+<!-- views/layouts/admin.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Admin Portal' %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-(--bg-main) text-(--text-main)">
+
+    <!-- Admin Navbar -->
+    <%- include('../components/navbar-admin') %>
+
+    <!-- Admin Content Area -->
+    <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grow">
+        <%- include('../components/alert') %>
+        <%- body %>
+    </main>
+
+    <!-- Simple Admin Footer -->
+    <footer class="card rounded-none border-b-0 border-x-0 py-4 px-6 mt-auto">
+        <div class="container mx-auto text-center text-xs text-(--text-muted)">
+            <p>© Copyright <%= new Date().getFullYear() %> E-COMMERCE STORE • Admin Dashboard</p>
+        </div>
+    </footer>
+
+    <!-- Feather Icons Script -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+        feather.replace();
+    </script>
+
+    <!-- Dark Mode Script -->
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

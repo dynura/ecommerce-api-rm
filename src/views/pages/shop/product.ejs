@@ -1,0 +1,93 @@
+<!-- views/modals/product.ejs -->
+<div id="product-modal" class="modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="modal-content modal-canvas-wrapper slide-up relative w-[1000px] h-[1320px] scale-[0.55] sm:scale-[0.65] md:scale-[0.75] origin-center -my-28 -mx-20 sm:-my-20">
+        
+        <!-- Modal Card Container -->
+        <div class="modal-card absolute top-0 left-0 w-[1000px] h-[1320px] overflow-hidden"></div>
+        
+        <!-- Close Button -->
+        <button 
+            type="button" 
+            onclick="closeModal('product-modal', true)" 
+            class="all-unset btn-close-circle absolute top-10 left-[910px] w-[60px] h-[60px] cursor-pointer flex items-center justify-center z-10" 
+            title="Close"
+        >
+            <i data-feather="x" class="w-8 h-8 stroke-[2.5]"></i>
+        </button>
+
+        <!-- Product Image Container -->
+        <div class="absolute top-[120px] left-[120px] w-[760px] h-[600px] bg-neutral-200/40 dark:bg-neutral-800/40 rounded-[20px] flex items-center justify-center overflow-hidden">
+            <% if (product && product.imageUrl) { %>
+                <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-full h-full object-cover" />
+            <% } else { %>
+                <i data-feather="image" class="modal-text-muted w-24 h-24 opacity-30"></i>
+            <% } %>
+        </div>
+
+        <!-- Product Name -->
+        <div class="modal-title absolute top-[760px] left-[108px] w-[760px] h-[47px] flex items-center font-medium text-[40px] tracking-wide-2xl leading-[normal] truncate" title="<%= product ? product.name : '' %>">
+            <%= product ? product.name : 'Product Title' %>
+        </div>
+
+        <!-- Price -->
+        <div class="modal-title absolute top-[833px] left-[120px] w-[346px] h-[47px] flex items-center font-bold text-5xl tracking-wide-3xl leading-[normal] whitespace-nowrap">
+            RM <%= product ? Number(product.price).toFixed(2) : '0.00' %>
+        </div>
+
+        <!-- Shipping Row -->
+        <div class="modal-title absolute top-[897px] left-[120px] w-[366px] gap-11 h-[47px] flex">
+            <div class="items-center w-[120px] font-regular text-2xl tracking-tight-md leading-[normal] h-[47px] flex">Shipping</div>
+            <div class="flex items-center w-[198px] h-[47px] font-bold text-2xl tracking-wide-xl leading-[normal]">Free Shipping</div>
+        </div>
+
+        <!-- Dynamic Form Actions -->
+        <form action="/cart/add" method="POST">
+            <input type="hidden" name="productId" value="<%= product ? product.id : '' %>" />
+
+        <!-- Quantity Selector -->
+        <div class="modal-title absolute top-[957px] left-[121px] w-[327px] h-[50px]">
+            <div class="absolute top-[3px] left-0 w-40 h-[47px] flex items-center font-regular text-2xl tracking-tight-md leading-[normal]">Quantity</div>
+            <div class="qty-btn absolute top-[3px] left-[159px] w-10 h-10"></div>
+            <div class="qty-btn absolute top-[3px] left-[199px] w-20 h-10"></div>
+            <div class="qty-btn absolute top-[3px] left-[279px] w-10 h-10"></div>
+            
+            <!-- Decrement Button -->
+            <button 
+                type="button" 
+                onclick="if (this.parentNode.querySelector('input[type=number]').value > 1) this.parentNode.querySelector('input[type=number]').value--" 
+                class="all-unset left-[168px] text-[32px] tracking-wide-sm absolute top-0 w-[22px] h-[47px] flex items-center justify-center font-light text-center cursor-pointer"
+            >-</button>
+
+            <!-- Quantity Input -->
+            <input 
+                type="number" 
+                name="quantity" 
+                value="1" 
+                min="1" 
+                max="<%= product ? product.stock : 1 %>" 
+                class="qty-input absolute top-0 left-[228px] w-[22px] h-[47px] flex items-center justify-center font-light text-xl tracking-tight-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            />
+
+            <!-- Increment Button -->
+            <button 
+                type="button" 
+                onclick="if (parseInt(this.parentNode.querySelector('input[type=number]').value) < parseInt(this.parentNode.querySelector('input[type=number]').getAttribute('max') || 1)) this.parentNode.querySelector('input[type=number]').value++" 
+                class="all-unset left-[289px] text-xl tracking-tight-sm absolute top-0 w-[22px] h-[47px] flex items-center justify-center font-light text-center cursor-pointer"
+            >+</button>
+        </div>
+
+            <!-- Action Buttons -->
+            <!-- Add To Cart -->
+            <button type="submit" formaction="/cart/add" class="all-unset btn-outline-action absolute top-[1080px] left-[120px] w-[360px] h-20 flex items-center justify-center gap-4 cursor-pointer">
+                <i data-feather="shopping-cart" class="w-8 h-8"></i>
+                <span class="font-medium text-2xl tracking-wide-xl">Add To Cart</span>
+            </button>
+
+            <!-- Buy Now -->
+            <button type="submit" formaction="/shop/buy-now" class="all-unset btn-primary-action absolute top-[1080px] left-[520px] w-[360px] h-20 flex items-center justify-center cursor-pointer">
+                <span class="font-bold text-2xl tracking-wide-xl">Buy Now</span>
+            </button>
+        </form>
+
+    </div>
+</div>

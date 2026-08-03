@@ -1,0 +1,98 @@
+<!-- views/admin/dashboard.ejs -->
+<div class="max-w-6xl mx-auto p-4 sm:p-6 font-inter space-y-8">
+    <!-- Top Welcome Banner -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-(--border-color) pb-6">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="text-xs uppercase tracking-wide-md font-bold text-(--text-muted)">Admin Panel</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight-md uppercase text-(--text-main)">
+                Control Center
+            </h1>
+        </div>
+    </div>
+
+    <!-- Navigation Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- 1. Products Management Card -->
+        <div class="card p-6 flex flex-col justify-between hover:border-(--text-main) transition-all slide-up">
+            <div class="space-y-4">
+                <div class="w-12 h-12 rounded-lg bg-(--bg-main) text-(--text-main) flex items-center justify-center border border-(--border-color)">
+                    <i data-feather="box" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold uppercase tracking-tight-md text-(--text-main)">
+                        Products
+                    </h2>
+                    <p class="text-xs text-(--text-muted) leading-relaxed mt-1">
+                        Add new catalog items, update prices, or remove out-of-stock products.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-(--border-color)">
+                <a 
+                    href="products" 
+                    class="btn-primary-action inline-block w-full py-2.5 text-center font-bold text-xs uppercase tracking-tight-md cursor-pointer"
+                >
+                    Manage Products
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Categories Management Card -->
+        <div class="card p-6 flex flex-col justify-between hover:border-(--text-main) transition-all slide-up">
+            <div class="space-y-4">
+                <div class="w-12 h-12 rounded-lg bg-(--bg-main) text-(--text-main) flex items-center justify-center border border-(--border-color)">
+                    <i data-feather="grid" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold uppercase tracking-tight-md text-(--text-main)">
+                        Categories
+                    </h2>
+                    <p class="text-xs text-(--text-muted) leading-relaxed mt-1">
+                        Organize store products into dynamic categories and structural tags.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-(--border-color)">
+                <a 
+                    href="categories" 
+                    class="btn-primary-action inline-block w-full py-2.5 text-center font-bold text-xs uppercase tracking-tight-md cursor-pointer"
+                >
+                    Manage Categories
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. Orders Management Card -->
+        <div class="card p-6 flex flex-col justify-between hover:border-(--text-main) transition-all slide-up">
+            <div class="space-y-4">
+                <div class="w-12 h-12 rounded-lg bg-(--bg-main) text-(--text-main) flex items-center justify-center border border-(--border-color)">
+                    <i data-feather="shopping-bag" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold uppercase tracking-tight-md text-(--text-main)">
+                        Orders
+                    </h2>
+                    <p class="text-xs text-(--text-muted) leading-relaxed mt-1">
+                        Review placed customer orders and manage fulfillment status updates.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-(--border-color)">
+                <a 
+                    href="orders" 
+                    class="btn-primary-action inline-block w-full py-2.5 text-center font-bold text-xs uppercase tracking-tight-md cursor-pointer"
+                >
+                    Manage Orders
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

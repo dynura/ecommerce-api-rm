@@ -1,0 +1,142 @@
+<!-- views/pages/user/profile.ejs -->
+<div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-content w-full max-w-md relative slide-up font-inter">
+        <!-- Close Button -->
+        <button 
+            type="button" 
+            onclick="closeModal('settings-modal')" 
+            class="absolute top-4 right-4 text-(--text-muted) hover:text-(--text-main) transition-colors focus:outline-none cursor-pointer"
+            title="Close Modal"
+        >
+            <i data-feather="x" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Modal Header -->
+        <h3 class="text-base font-bold uppercase tracking-tight-md text-(--text-main)] mb-6 text-center">
+            Edit Profile
+        </h3>
+
+        <!-- Form Fields -->
+        <form action="/user/profile" method="POST" class="space-y-4 text-left">
+            <!-- Username -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                    Username
+                </label>
+                <input 
+                    type="text" 
+                    name="username" 
+                    placeholder="john.doe" 
+                    class="w-full px-4 py-2 text-sm rounded border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+                />
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                    Email
+                </label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    placeholder="john.doe@example.com" 
+                    class="w-full px-4 py-2 text-sm rounded border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+                />
+            </div>
+
+            <!-- Current Password -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                    Current Password
+                </label>
+                <div class="relative flex items-center">
+                    <input 
+                        type="password" 
+                        id="profile-current-password" 
+                        name="currentPassword" 
+                        placeholder="••••••••" 
+                        class="w-full pl-4 pr-10 py-2 text-sm rounded border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+                    />
+                    <button 
+                        type="button" 
+                        onclick="toggleProfilePassword('profile-current-password', 'toggle-icon-current')" 
+                        class="absolute right-3 text-(--text-muted) hover:text-(--text-main) transition-colors focus:outline-none cursor-pointer"
+                        title="Toggle Password Visibility"
+                    >
+                        <i id="toggle-icon-current" data-feather="eye-off" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- New Password -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                    New Password
+                </label>
+                <div class="relative flex items-center">
+                    <input 
+                        type="password" 
+                        id="profile-new-password" 
+                        name="newPassword" 
+                        placeholder="••••••••" 
+                        class="w-full pl-4 pr-10 py-2 text-sm rounded border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+                    />
+                    <button 
+                        type="button" 
+                        onclick="toggleProfilePassword('profile-new-password', 'toggle-icon-new')" 
+                        class="absolute right-3 text-(--text-muted) hover:text-(--text-main) transition-colors focus:outline-none cursor-pointer"
+                        title="Toggle Password Visibility"
+                    >
+                        <i id="toggle-icon-new" data-feather="eye-off" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Confirm New Password -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wide-md text-(--text-muted) mb-1">
+                    Confirm New Password
+                </label>
+                <div class="relative flex items-center">
+                    <input 
+                        type="password" 
+                        id="profile-confirm-password" 
+                        name="confirmPassword" 
+                        placeholder="••••••••" 
+                        class="w-full pl-4 pr-10 py-2 text-sm rounded border border-(--border-color) bg-(--bg-main) text-(--text-main) font-regular focus:outline-none"
+                    />
+                    <button 
+                        type="button" 
+                        onclick="toggleProfilePassword('profile-confirm-password', 'toggle-icon-confirm')" 
+                        class="absolute right-3 text-(--text-muted) hover:text-(--text-main) transition-colors focus:outline-none cursor-pointer"
+                        title="Toggle Password Visibility"
+                    >
+                        <i id="toggle-icon-confirm" data-feather="eye-off" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button 
+                type="submit" 
+                class="btn-primary-action w-full py-3 font-bold text-xs uppercase tracking-tight-md mt-4 cursor-pointer"
+            >
+                Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleProfilePassword(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.setAttribute('data-feather', 'eye');
+        } else {
+            input.type = 'password';
+            icon.setAttribute('data-feather', 'eye-off');
+        }
+        feather.replace();
+    }
+</script>
